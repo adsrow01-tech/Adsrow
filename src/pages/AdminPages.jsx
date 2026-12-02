@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Briefcase, LayoutDashboard, LifeBuoy, MessageSquare, MonitorSmartphone, RefreshCw, Search, Settings, ShieldAlert, UsersRound } from "lucide-react";
+import { BookOpen, Briefcase, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageSquare, MonitorSmartphone, RefreshCw, Search, Settings, ShieldAlert, UsersRound, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { fetchAdminOverviewData, fetchAdminRequests, fetchAdminScreens, fetchAdminUsers, isCurrentUserAdmin, updateAdminRequestStatus } from "../lib/adminData";
 import AdminBlogManagement from "./AdminBlogManagement";
@@ -455,25 +455,89 @@ export function ProtectedAdminPage() {
 
 function AdminDashboard({ user }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { signOut, signingOut } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleRef = useRef(null);
   const requested = searchParams.get("page");
   const section = ADMIN_SECTIONS.some((entry) => entry.id === requested) ? requested : "overview";
   function openSection(id) {
     setSearchParams(id === "overview" ? {} : { page: id });
+    setMenuOpen(false);
+    menuToggleRef.current?.focus();
   }
+  function closeMenu() {
+    setMenuOpen(false);
+    menuToggleRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!menuOpen || !window.matchMedia("(max-width: 600px)").matches) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeMenu();
+      if (event.key !== "Tab") return;
+      const drawer = document.querySelector("#admin-mobile-drawer");
+      const focusable = [...(drawer?.querySelectorAll('button:not(:disabled)') ?? [])]
+        .filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const closeOnDesktopResize = () => {
+      if (window.innerWidth > 600) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnDesktopResize);
+    document.querySelector("#admin-mobile-drawer .admin-nav-item")?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnDesktopResize);
+    };
+  }, [menuOpen]);
+
   return (
-    <div className="admin-shell">
+    <div className="admin-shell" data-menu-open={menuOpen || undefined}>
       <aside className="admin-sidebar">
         <Link to="/" className="admin-brand" aria-label="Adsrow home"><img src="/brand/adsrow-logo-white.png" alt="Adsrow" width={149} height={32} /></Link>
-        <nav className="admin-nav" aria-label="Admin sections">
-          {ADMIN_SECTIONS.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" className="admin-nav-item" aria-current={section === id ? "page" : undefined} onClick={() => openSection(id)}>
-              <Icon size={17} />{label}
+        <button
+          ref={menuToggleRef}
+          type="button"
+          className="admin-menu-toggle"
+          aria-label={menuOpen ? "Close admin navigation" : "Open admin navigation"}
+          aria-expanded={menuOpen}
+          aria-controls="admin-mobile-drawer"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+        </button>
+        {menuOpen && <button type="button" className="admin-menu-backdrop" aria-label="Close admin navigation" onClick={closeMenu} />}
+        <div className="admin-mobile-drawer" id="admin-mobile-drawer" role="dialog" aria-label="Admin navigation" aria-modal={menuOpen || undefined} hidden={!menuOpen}>
+          <nav className="admin-nav" aria-label="Admin sections">
+            {ADMIN_SECTIONS.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" className="admin-nav-item" aria-current={section === id ? "page" : undefined} onClick={() => openSection(id)}>
+                <Icon size={17} aria-hidden="true" />{label}
+              </button>
+            ))}
+          </nav>
+          <div className="admin-sidebar-footer">
+            <span>Signed in as</span>
+            <strong>{user.email}</strong>
+            <button type="button" className="admin-mobile-logout" onClick={() => void signOut()} disabled={signingOut}>
+              <LogOut size={17} aria-hidden="true" />{signingOut ? "Signing out…" : "Log out"}
             </button>
-          ))}
-        </nav>
-        <div className="admin-sidebar-footer">
-          <span>Signed in as</span>
-          <strong>{user.email}</strong>
+          </div>
         </div>
       </aside>
       <main className="admin-main">
