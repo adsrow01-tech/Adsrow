@@ -16,7 +16,7 @@ node_modules
 dist/
 .next/
 .DS_Store
-
+development/
 # Internal Adsrow audit reports
 ADSROW_*.md
 

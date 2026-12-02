@@ -20,7 +20,13 @@ export default function CardDeckCarousel() {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isMobileRail, setIsMobileRail] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches
+  );
   const pointerStart = useRef(null);
+  const isTouchScrolling = useRef(false);
+  const skipActiveScrollRef = useRef(false);
+  const scrollFrameRef = useRef(null);
   const deckRef = useRef(null);
 
   useEffect(() => {
@@ -31,7 +37,40 @@ export default function CardDeckCarousel() {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 600px)");
+    const update = () => setIsMobileRail(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileRail) return undefined;
+    if (skipActiveScrollRef.current) {
+      skipActiveScrollRef.current = false;
+      return undefined;
+    }
+    const track = deckRef.current;
+    const activeCard = track?.querySelector(`[data-slide-index="${active}"]`);
+    if (track && activeCard) {
+      const trackRect = track.getBoundingClientRect();
+      const cardRect = activeCard.getBoundingClientRect();
+      const offset = cardRect.left + cardRect.width / 2 - (trackRect.left + track.clientWidth / 2);
+      track.scrollTo({
+        left: track.scrollLeft + offset,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+    return undefined;
+  }, [active, isMobileRail, reducedMotion]);
+
+  useEffect(() => () => {
+    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+  }, []);
+
   const move = useCallback((direction) => {
+    skipActiveScrollRef.current = false;
     setActive((current) => wrapIndex(current + direction));
     setDragX(0);
   }, []);
@@ -43,6 +82,11 @@ export default function CardDeckCarousel() {
   }, [isDragging, move, reducedMotion]);
 
   const handlePointerDown = (event) => {
+    if (event.pointerType === "touch" && isMobileRail) {
+      isTouchScrolling.current = true;
+      setIsDragging(true);
+      return;
+    }
     pointerStart.current = event.clientX;
     setIsDragging(true);
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -54,6 +98,12 @@ export default function CardDeckCarousel() {
   };
 
   const finishPointer = () => {
+    if (isTouchScrolling.current) {
+      isTouchScrolling.current = false;
+      setIsDragging(false);
+      setDragX(0);
+      return;
+    }
     if (pointerStart.current === null) return;
     const distance = dragX;
     pointerStart.current = null;
@@ -65,8 +115,35 @@ export default function CardDeckCarousel() {
   const handleKeyDown = (event) => {
     if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
     if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
-    if (event.key === "Home") { event.preventDefault(); setActive(0); }
-    if (event.key === "End") { event.preventDefault(); setActive(slides.length - 1); }
+    if (event.key === "Home") { event.preventDefault(); skipActiveScrollRef.current = false; setActive(0); }
+    if (event.key === "End") { event.preventDefault(); skipActiveScrollRef.current = false; setActive(slides.length - 1); }
+  };
+
+  const handleRailScroll = () => {
+    if (!isMobileRail || scrollFrameRef.current !== null) return;
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      scrollFrameRef.current = null;
+      const track = deckRef.current;
+      if (!track) return;
+      const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+      const cards = [...track.querySelectorAll("[data-slide-index]")];
+      const nearestIndex = cards.reduce((nearest, card) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        return distance < nearest.distance
+          ? { index: Number(card.dataset.slideIndex), distance }
+          : nearest;
+      }, { index: active, distance: Number.POSITIVE_INFINITY }).index;
+      if (nearestIndex !== active) {
+        skipActiveScrollRef.current = true;
+        setActive(nearestIndex);
+      }
+    });
+  };
+
+  const handlePointerLeave = (event) => {
+    if (event.pointerType === "touch") return;
+    if (isDragging) finishPointer();
   };
 
   return (
@@ -75,14 +152,15 @@ export default function CardDeckCarousel() {
         <div className="card-deck-visual">
           <div
             ref={deckRef}
-            className={`card-deck-stage${isDragging ? " is-dragging" : ""}`}
+            className={`card-deck-stage${isDragging ? " is-dragging" : ""}${isMobileRail ? " is-mobile-rail" : ""}`}
             tabIndex={0}
             onKeyDown={handleKeyDown}
+            onScroll={handleRailScroll}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={finishPointer}
             onPointerCancel={finishPointer}
-            onPointerLeave={isDragging ? finishPointer : undefined}
+            onPointerLeave={handlePointerLeave}
           >
             {slides.map((slide, index) => {
               const offset = (index - active + slides.length) % slides.length;
@@ -96,6 +174,13 @@ export default function CardDeckCarousel() {
                   key={slide.title}
                   style={style}
                   aria-hidden={!isActive}
+                  data-slide-index={index}
+                  onClick={() => {
+                    if (isMobileRail && !isActive) {
+                      skipActiveScrollRef.current = false;
+                      setActive(index);
+                    }
+                  }}
                 >
                   <img src={slide.image} alt={slide.alt} draggable="false" loading={index < 2 ? "eager" : "lazy"} />
                 </article>

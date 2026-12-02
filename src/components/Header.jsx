@@ -9,6 +9,8 @@ function Header() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(() => window.scrollY > 28);
   const brandRef = useRef(null);
+  const menuToggleRef = useRef(null);
+  const mobileDrawerCloseRef = useRef(null);
   const partnerCtaRef = useRef(null);
   const moreWrapperRef = useRef(null);
   const moreToggleRef = useRef(null);
@@ -20,6 +22,15 @@ function Header() {
   const { user, signOut, signingOut } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const isHomePage = pathname === "/";
+
+  function closeNavigation(restoreFocus = false) {
+    setMenuOpen(false);
+    if (isHomePage && window.matchMedia("(max-width: 600px)").matches) setMoreOpen(false);
+    if (restoreFocus && isHomePage && window.matchMedia("(max-width: 600px)").matches) {
+      window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+    }
+  }
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -36,6 +47,17 @@ function Header() {
   function handleNavLinkClick() {
     setMenuOpen(false);
     setMoreOpen(false);
+    if (isHomePage && window.matchMedia("(max-width: 600px)").matches) {
+      window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+    }
+  }
+
+  function handleMobileDestinationClick() {
+    if (isHomePage && window.matchMedia("(max-width: 600px)").matches) {
+      handleNavLinkClick();
+      return;
+    }
+    setMenuOpen(false);
   }
 
   const primaryLinks = [
@@ -96,16 +118,68 @@ function Header() {
     items[event.key === "ArrowDown" ? (index + 1) % items.length : (index - 1 + items.length) % items.length]?.focus();
   }
 
+  function handleMobileDrawerKeyDown(event) {
+    if (!isHomePage || !window.matchMedia("(max-width: 600px)").matches || event.key !== "Tab") return;
+    const focusableItems = [...event.currentTarget.querySelectorAll('a[href], button:not(:disabled)')]
+      .filter((element) => element.getClientRects().length > 0);
+    if (!focusableItems.length) return;
+    const first = focusableItems[0];
+    const last = focusableItems[focusableItems.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   useEffect(() => {
     if (!menuOpen) return undefined;
 
     function closeOnEscape(event) {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        closeNavigation(isHomePage && window.matchMedia("(max-width: 600px)").matches);
+      }
     }
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
+  }, [menuOpen, isHomePage]);
+
+  useEffect(() => {
+    if (!isHomePage || !menuOpen) return undefined;
+    const closeIfLeavingMobileRange = () => {
+      if (!window.matchMedia("(max-width: 600px)").matches) closeNavigation();
+    };
+    window.addEventListener("resize", closeIfLeavingMobileRange);
+    return () => window.removeEventListener("resize", closeIfLeavingMobileRange);
+  }, [isHomePage, menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen || !isHomePage || !window.matchMedia("(max-width: 600px)").matches) return undefined;
+
+    const scrollY = window.scrollY;
+    const previousBodyStyles = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+    };
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+    window.requestAnimationFrame(() => mobileDrawerCloseRef.current?.focus());
+
+    return () => {
+      document.body.style.overflow = previousBodyStyles.overflow;
+      document.body.style.position = previousBodyStyles.position;
+      document.body.style.top = previousBodyStyles.top;
+      document.body.style.width = previousBodyStyles.width;
+      window.scrollTo(0, scrollY);
+    };
+  }, [menuOpen, isHomePage]);
 
   useEffect(() => {
     let frame = 0;
@@ -207,12 +281,22 @@ function Header() {
   }, [moreOpen]);
 
   useEffect(() => {
-    if (isCompact && menuOpen) setMenuOpen(false);
+    const keepHomeMobileDrawerOpen = pathname === "/" && window.matchMedia("(max-width: 600px)").matches;
+    if (isCompact && menuOpen && !keepHomeMobileDrawerOpen) setMenuOpen(false);
     if (isCompact && moreOpen) setMoreOpen(false);
-  }, [isCompact, menuOpen, moreOpen]);
+  }, [isCompact, menuOpen, moreOpen, pathname]);
 
   return (
     <header className={`site-header${isCompact ? " is-compact" : ""}`}>
+      {isHomePage && menuOpen && (
+        <button
+          type="button"
+          className="home-mobile-nav-backdrop"
+          aria-label="Close navigation menu"
+          tabIndex={-1}
+          onClick={() => closeNavigation(true)}
+        />
+      )}
       <div className="container header-inner">
         {/* LEFT group: logo. The Partner CTA moved to the RIGHT group. */}
         <div className="header-left header-brand-cta">
@@ -227,7 +311,26 @@ function Header() {
           </Link>
         </div>
 
-        <nav id="primary-navigation" className={`header-center nav-links ${menuOpen ? "is-open" : ""}`}>
+        <nav
+          id="primary-navigation"
+          className={`header-center nav-links${isHomePage ? " home-mobile-drawer" : ""} ${menuOpen ? "is-open" : ""}`}
+          aria-label={isHomePage ? "Primary navigation" : undefined}
+          onKeyDown={handleMobileDrawerKeyDown}
+        >
+          {isHomePage && (
+            <div className="home-mobile-drawer-heading">
+              <span className="home-mobile-drawer-title">Menu</span>
+              <button
+                type="button"
+                className="home-mobile-drawer-close"
+                aria-label="Close navigation menu"
+                ref={mobileDrawerCloseRef}
+                onClick={() => closeNavigation(true)}
+              >
+                <X size={21} aria-hidden="true" />
+              </button>
+            </div>
+          )}
           {primaryLinks.map((link) => (
             <NavLink
               key={link.path}
@@ -292,13 +395,13 @@ function Header() {
           <Link
             to="/contact"
             className="button mobile-contact"
-            onClick={() => setMenuOpen(false)}
+            onClick={handleMobileDestinationClick}
           >
             Talk to Expert <ArrowUpRight size={16} />
           </Link>
-          {user ? <><Link to="/dashboard" className="auth-nav-link mobile-auth-link" onClick={() => setMenuOpen(false)}>Dashboard</Link><button className="mobile-auth-link" type="button" onClick={handleSignOut} disabled={signingOut} aria-busy={signingOut}>Sign out</button></> : <>
-            <Link to="/login" className="auth-nav-link mobile-auth-link" onClick={() => setMenuOpen(false)}>Log in</Link>
-            <Link to="/signup" className="button mobile-signup" onClick={() => setMenuOpen(false)}>Create account</Link>
+          {user ? <><Link to="/dashboard" className="auth-nav-link mobile-auth-link" onClick={handleMobileDestinationClick}>Dashboard</Link><button className="mobile-auth-link" type="button" onClick={handleSignOut} disabled={signingOut} aria-busy={signingOut}>Sign out</button></> : <>
+            <Link to="/login" className="auth-nav-link mobile-auth-link" onClick={handleMobileDestinationClick}>Log in</Link>
+            <Link to="/signup" className="button mobile-signup" onClick={handleMobileDestinationClick}>Create account</Link>
           </>}
         </nav>
 
@@ -321,9 +424,24 @@ function Header() {
             Talk to Expert <ArrowUpRight size={16} />
           </Link>
         </div>
+        {isHomePage && (
+          <a
+            className="home-mobile-whatsapp"
+            href="https://wa.me/918374622055"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat with Adsrow on WhatsApp"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.875 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.438-9.884 9.89-9.884a9.83 9.83 0 0 1 7.006 2.904 9.83 9.83 0 0 1 2.898 7.007c-.003 5.45-4.438 9.885-9.91 9.885m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.334.157 11.89c0 2.096.548 4.142 1.588 5.946L0 24l6.335-1.662a11.87 11.87 0 0 0 5.709 1.455h.005c6.554 0 11.89-5.335 11.893-11.89a11.82 11.82 0 0 0-3.478-8.415z" />
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+        )}
         <button
           type="button"
           className="menu-toggle"
+          ref={menuToggleRef}
           onClick={() => {
             setMoreOpen(false);
             setMenuOpen(!menuOpen);
