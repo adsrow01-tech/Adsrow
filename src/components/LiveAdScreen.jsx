@@ -53,7 +53,7 @@ function QrCanvas({ seed, size = 84 }) {
   return <canvas ref={canvasRef} width={size} height={size} aria-label="Illustrative QR code" />;
 }
 
-function LiveAdScreen({ screen, reducedMotion }) {
+function LiveAdScreen({ screen, reducedMotion, className = "" }) {
   const [index, setIndex] = useState(screen.start);
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
   const ad = ADSROW_ADS[index];
@@ -70,7 +70,7 @@ function LiveAdScreen({ screen, reducedMotion }) {
   }, []);
 
   return (
-    <div className={`col ${screen.size}`}>
+    <div className={`col ${screen.size}${className ? ` ${className}` : ""}`}>
       <div className={`lv${screen.size === "side" ? " sm" : ""}`} style={{ "--dur": `${screen.duration / 1000}s` }}>
         <div className="lv-scr">
           <div className="lv-face" style={{ background: ad.bg }}>
@@ -104,5 +104,32 @@ function LiveAdScreen({ screen, reducedMotion }) {
 }
 
 export default function LiveAdScreens({ reducedMotion }) {
-  return <div className="home-signage-frame" role="group" aria-label="Advertising screens at gyms, lift lobbies, supermarkets and cafés"><div className="quad">{screens.map((screen) => <LiveAdScreen key={screen.id} screen={screen} reducedMotion={reducedMotion} />)}</div></div>;
+  const [selectedScreenId, setSelectedScreenId] = useState(screens[0].id);
+
+  return (
+    <div className="home-signage-frame" role="group" aria-label="Advertising screens at gyms, lift lobbies, supermarkets and cafés">
+      <div className="quad">
+        {screens.map((screen) => (
+          <LiveAdScreen
+            key={screen.id}
+            screen={screen}
+            reducedMotion={reducedMotion}
+            className={screen.id === selectedScreenId ? "is-mobile-selected" : ""}
+          />
+        ))}
+      </div>
+      <div className="home-screen-selector" role="group" aria-label="Choose an advertising venue">
+        {screens.map((screen) => (
+          <button
+            key={screen.id}
+            type="button"
+            aria-pressed={screen.id === selectedScreenId}
+            onClick={() => setSelectedScreenId(screen.id)}
+          >
+            {screen.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import "../styles/home-rwd.css";
+import HomeFaqSection from "../components/HomeFaqSection";
+import HomeStickyCta from "../components/HomeStickyCta";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowRight, Monitor, MapPin, Users, Target, Palette, Building2, UtensilsCrossed, GraduationCap, Car, ShoppingBag, X, Check } from "lucide-react";
 import { FeatureCard, SectionHeading } from "../components/SiteComponents";
@@ -7,6 +10,7 @@ import CardDeckCarousel from "../components/CardDeckCarousel";
 import HomeHero from "../components/HomeHero";
 import CampaignPackagesComparison from "../components/CampaignPackagesComparison";
 import HomeReasonsHub from "../components/HomeReasonsHub";
+import "../styles/home-mobile-redesign.css";
 
 const categories = [
   { icon: Building2, title: "Real estate", label: "Homes · Offices", description: "Fill site visits from families at home and professionals at work." },
@@ -452,6 +456,7 @@ function HomePage() {
       </section>
 
       <CampaignPackagesComparison />
+      <HomeFaqSection />
 
       <section className="host-banner">
         <div className="container host-banner-inner">
@@ -484,6 +489,7 @@ function HomePage() {
           </div>
         </div>
       </section>
+      <HomeStickyCta />
     </>
   );
 }

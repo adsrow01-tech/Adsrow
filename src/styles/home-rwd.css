@@ -1,0 +1,791 @@
+/*
+ * Homepage-only responsive foundation.
+ * The custom properties below are intentionally not consumed by layout rules
+ * in Stage 1; later approved stages can adopt them without changing the
+ * existing desktop baseline as part of this infrastructure change.
+ */
+.home-shell {
+  --home-rwd-content-gutter: 1rem;
+  --home-rwd-safe-area-top: env(safe-area-inset-top, 0px);
+  --home-rwd-safe-area-right: env(safe-area-inset-right, 0px);
+  --home-rwd-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --home-rwd-safe-area-left: env(safe-area-inset-left, 0px);
+  --home-rwd-motion-duration: 180ms;
+}
+
+@media (min-width: 601px) {
+  .home-shell {
+    --home-rwd-content-gutter: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shell {
+    --home-rwd-motion-duration: 0ms;
+  }
+}
+
+.home-shell .home-faq-section,
+.home-shell .home-sticky-cta,
+.home-shell .home-sticky-cta-clearance {
+  display: none;
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+  .home-shell .home-faq-section {
+    display: block;
+    padding-block: 3rem;
+    background: var(--soft);
+  }
+
+  .home-shell .home-faq-container {
+    width: min(100%, 44rem);
+    margin-inline: auto;
+    padding-inline: var(--home-rwd-content-gutter);
+  }
+
+  .home-shell .home-faq-eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .home-shell .home-faq-title {
+    margin: 0 0 1.25rem;
+    color: var(--navy);
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(1.625rem, 7vw, 2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  .home-shell .home-faq-list {
+    border-top: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .home-shell .home-faq-item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .home-shell .home-faq-heading {
+    margin: 0;
+  }
+
+  .home-shell .home-faq-question {
+    display: flex;
+    width: 100%;
+    min-height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.125rem;
+    border: 0;
+    background: #fff;
+    color: var(--blue-dark);
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .home-shell .home-faq-indicator {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--blue);
+    font-family: "Manrope", sans-serif;
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: transform var(--home-rwd-motion-duration) ease;
+  }
+
+  .home-shell .home-faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--home-rwd-motion-duration) ease;
+  }
+
+  .home-shell .home-faq-item.is-open .home-faq-panel {
+    grid-template-rows: 1fr;
+  }
+
+  .home-shell .home-faq-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home-shell .home-faq-answer {
+    margin: 0;
+    padding: 0 0.125rem 1rem;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .home-shell .home-faq-contact-link {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .home-shell .home-sticky-cta:not([hidden]) {
+    position: fixed;
+    z-index: 90;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem calc(var(--home-rwd-content-gutter) + var(--home-rwd-safe-area-right)) calc(0.5rem + var(--home-rwd-safe-area-bottom)) calc(var(--home-rwd-content-gutter) + var(--home-rwd-safe-area-left));
+    border-top: 1px solid var(--line);
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 -0.5rem 1.5rem rgb(18 21 43 / 8%);
+    -webkit-backdrop-filter: blur(0.75rem);
+    backdrop-filter: blur(0.75rem);
+  }
+
+  .home-shell .home-sticky-cta[hidden] {
+    display: none;
+  }
+
+  .home-shell .home-sticky-cta-link {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 0.5rem;
+    border: 1px solid var(--blue);
+    border-radius: 0.625rem;
+    background: var(--blue);
+    color: #fff;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .home-shell .home-sticky-cta-whatsapp {
+    background: #fff;
+    color: var(--blue);
+  }
+
+  .home-shell .home-sticky-cta-clearance {
+    display: block;
+    block-size: calc(65px + var(--home-rwd-safe-area-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shell .home-faq-indicator,
+  .home-shell .home-faq-panel {
+    transition-duration: 0ms;
+  }
+}
+
+.home-shell .site-header .home-mobile-whatsapp,
+.home-shell .site-header .home-mobile-drawer-heading,
+.home-shell .site-header .home-mobile-nav-backdrop {
+  display: none;
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+  .home-shell .site-header .header-inner,
+  .home-shell .site-header.is-compact .header-inner {
+    min-height: 56px;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: max(0.75rem, var(--home-rwd-safe-area-left)) max(0.75rem, var(--home-rwd-safe-area-right));
+  }
+
+  .home-shell .site-header .header-left,
+  .home-shell .site-header .header-brand-cta {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .home-shell .site-header .header-logo,
+  .home-shell .site-header.is-compact .header-logo {
+    height: clamp(20px, 6vw, 24px);
+  }
+
+  .home-shell .site-header .header-right {
+    display: none;
+  }
+
+  .home-shell .site-header .home-mobile-whatsapp {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    background: #fff;
+    color: var(--blue);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .home-shell .site-header .home-mobile-whatsapp svg {
+    flex: 0 0 auto;
+  }
+
+  .home-shell .site-header .menu-toggle,
+  .home-shell .site-header.is-compact .menu-toggle {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+  }
+
+  .home-shell .site-header.is-compact .nav-links,
+  .home-shell .site-header.is-compact .home-mobile-drawer.is-open {
+    display: flex;
+  }
+
+  .home-shell .site-header .home-mobile-nav-backdrop {
+    position: fixed;
+    z-index: 1001;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: rgb(15 25 45 / 48%);
+    cursor: default;
+  }
+
+  .home-shell .site-header .home-mobile-drawer,
+  .home-shell .site-header.is-compact .home-mobile-drawer {
+    position: fixed;
+    z-index: 1002;
+    inset: 0 0 0 auto;
+    display: flex;
+    width: min(320px, 85vw);
+    max-width: calc(100vw - 1.5rem);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: calc(0.75rem + var(--home-rwd-safe-area-top)) 1rem calc(1rem + var(--home-rwd-safe-area-bottom));
+    border: 0;
+    border-left: 1px solid var(--line);
+    background: #fff;
+    box-shadow: -0.75rem 0 2rem rgb(15 25 45 / 14%);
+    opacity: 1;
+    transform: translateX(102%);
+    visibility: hidden;
+    transition: transform var(--home-rwd-motion-duration) ease, visibility 0s linear var(--home-rwd-motion-duration);
+  }
+
+  .home-shell .site-header .home-mobile-drawer.is-open,
+  .home-shell .site-header.is-compact .home-mobile-drawer.is-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+
+  .home-shell .site-header .home-mobile-drawer:not(.is-open) {
+    pointer-events: none;
+  }
+
+  .home-shell .site-header .home-mobile-drawer-heading {
+    display: flex;
+    min-height: 52px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .home-shell .site-header .home-mobile-drawer-title {
+    color: var(--navy);
+    font-family: "Manrope", sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .home-shell .site-header .home-mobile-drawer-close {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    background: #fff;
+    color: var(--navy);
+    cursor: pointer;
+  }
+
+  .home-shell .site-header .home-mobile-drawer .nav-link,
+  .home-shell .site-header .home-mobile-drawer .mobile-auth-link {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 0.75rem 0.125rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--navy);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .home-shell .site-header .home-mobile-drawer .nav-more {
+    display: none;
+  }
+
+  .home-shell .site-header .home-mobile-drawer .nav-more-mobile-link {
+    display: flex;
+  }
+
+  .home-shell .site-header .home-mobile-drawer .mobile-contact,
+  .home-shell .site-header .home-mobile-drawer .mobile-signup {
+    min-height: 48px;
+    align-self: stretch;
+    justify-content: center;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--blue);
+    border-radius: 0.625rem;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .home-shell .site-header .home-mobile-drawer :is(a, button):focus-visible,
+  .home-shell .site-header .home-mobile-whatsapp:focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shell .site-header .home-mobile-drawer {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+}
+
+/* Stage 4: mobile-only hero and featured advertising screen selector. */
+.home-shell .home-screen-selector {
+  display: none;
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+  .home-shell .home-dynamic-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    padding-top: 2.5rem;
+    padding-bottom: calc(3rem + var(--home-rwd-safe-area-bottom));
+  }
+
+  .home-shell .home-dynamic-copy h1 {
+    font-size: clamp(2.1rem, 9.6vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+  }
+
+  .home-shell .home-dynamic-eyebrow {
+    gap: 0.5rem;
+    font-size: clamp(0.625rem, 2.8vw, 0.75rem);
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  .home-shell .home-dynamic-description {
+    font-size: 1rem;
+  }
+
+  .home-shell .home-signage-frame .quad {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .home-shell .home-signage-frame .quad > .col {
+    display: none;
+  }
+
+  .home-shell .home-signage-frame .quad > .col.is-mobile-selected {
+    display: block;
+    width: min(100%, 13.75rem);
+    margin-inline: auto;
+    transform: none;
+  }
+
+  .home-shell .home-signage-frame .quad > .col.is-mobile-selected .lv {
+    width: 100%;
+  }
+
+  .home-shell .home-signage-frame .quad > .col.is-mobile-selected p {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .home-shell .home-signage-frame .home-screen-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    width: min(100%, 22rem);
+    margin: 1rem auto 0;
+  }
+
+  .home-shell .home-screen-selector button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    background: #fff;
+    color: var(--blue);
+    font: 700 0.875rem/1.2 var(--font-body);
+    cursor: pointer;
+  }
+
+  .home-shell .home-screen-selector button[aria-pressed="true"] {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .home-shell .home-screen-selector button:focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+  }
+}
+
+/* Stage 5: remaining homepage sections. Keep every override within home-shell. */
+@media (min-width: 601px) and (max-width: 1050px) {
+  .home-shell .home-quick-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .home-shell .home-quick-card {
+    min-height: 10.5rem;
+  }
+
+  .home-shell .home-advertisers-grid,
+  .home-shell .home-process-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .home-shell .home-advertisers-grid .home-category-card,
+  .home-shell .home-process-cards .home-process-card {
+    min-width: 0;
+  }
+
+  .home-shell .hpk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+}
+
+@media (min-width: 681px) and (max-width: 1050px) {
+  .home-shell .card-deck-carousel {
+    width: min(920px, calc(100% - 40px));
+  }
+
+  .home-shell .card-deck-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+    gap: clamp(1.375rem, 4vw, 2.5rem);
+  }
+}
+
+@media (min-width: 320px) and (max-width: 600px) {
+  .home-shell .home-quick-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .home-shell .home-quick-card {
+    min-height: 0;
+    padding: 1.125rem;
+  }
+
+  .home-shell .home-quick-card-1 {
+    grid-column: auto;
+  }
+
+  .home-shell .home-proof-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .home-shell .home-proof-grid .stat-item {
+    min-width: 0;
+    min-height: 5rem;
+    padding: 0.75rem 0.25rem;
+  }
+
+  .home-shell .home-proof-grid .stat-item strong {
+    font-size: clamp(0.875rem, 4.5vw, 1.125rem);
+    overflow-wrap: anywhere;
+  }
+
+  .home-shell .home-proof-grid .stat-item span {
+    font-size: clamp(0.625rem, 3vw, 0.75rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .home-shell .ar99-calc-wrap {
+    width: calc(100% - 2rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .home-shell .ar99-calc-copy h2 {
+    font-size: clamp(2rem, 8.7vw, 2.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.05em;
+  }
+
+  .home-shell .ar99-calc-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .home-shell .ar99-calc-result {
+    min-width: 0;
+    padding: 0.625rem 0.375rem;
+    text-align: center;
+  }
+
+  .home-shell .ar99-calc-result b {
+    font-size: clamp(0.8125rem, 4vw, 1rem);
+    letter-spacing: -0.025em;
+  }
+
+  .home-shell .ar99-calc-result span {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .home-shell .home-problem-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .home-shell .home-problem-grid h2,
+  .home-shell .home-network-intro h2,
+  .home-shell .hpk h2 {
+    font-size: clamp(1.875rem, 8.6vw, 2.75rem);
+    line-height: 1.14;
+    letter-spacing: -0.045em;
+  }
+
+  .home-shell .home-problem-card {
+    min-width: 0;
+    gap: 0.75rem;
+    padding: 0.875rem;
+  }
+
+  .home-shell .home-problem-card p {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .home-shell .home-network-description {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .home-shell .card-deck-carousel {
+    width: min(420px, calc(100% - 2rem));
+    margin-top: 1.75rem;
+  }
+
+  .home-shell .card-deck-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .home-shell .card-deck-stage.is-mobile-rail {
+    display: flex;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    align-items: stretch;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem 0.75rem;
+    padding-inline: max(0.75rem, calc((100% - min(78vw, 18.125rem)) / 2));
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: max(0.75rem, calc((100% - min(78vw, 18.125rem)) / 2));
+    scroll-snap-type: x mandatory;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+  }
+
+  .home-shell .card-deck-stage.is-mobile-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-shell .card-deck-stage.is-mobile-rail .card-deck-card {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(78vw, 18.125rem);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    flex: 0 0 min(78vw, 18.125rem);
+    opacity: 0.72;
+    pointer-events: auto;
+    transform: none;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    transition: opacity 180ms ease, box-shadow 180ms ease;
+  }
+
+  .home-shell .card-deck-stage.is-mobile-rail .card-deck-card.is-active {
+    z-index: 1;
+    opacity: 1;
+  }
+
+  .home-shell .card-deck-stage.is-mobile-rail.is-dragging .card-deck-card {
+    transition: none;
+  }
+
+  .home-shell .card-deck-controls {
+    grid-template-columns: 44px auto 44px;
+    gap: clamp(1.25rem, 8vw, 2rem);
+    margin-top: 0.25rem;
+  }
+
+  .home-shell .card-deck-arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .home-shell .card-deck-copy {
+    text-align: center;
+  }
+
+  .home-shell .card-deck-copy h3 {
+    font-size: clamp(1.375rem, 6vw, 1.75rem);
+  }
+
+  .home-shell .home-advertisers-grid,
+  .home-shell .home-process-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .home-shell .home-advertisers-grid .home-category-card,
+  .home-shell .home-process-cards .home-process-card {
+    min-height: 0;
+    padding: 1rem;
+  }
+
+  .home-shell .home-process-section .center-link .button {
+    min-height: 44px;
+  }
+
+  .home-shell .hpk-wrap {
+    padding-inline: 1rem;
+  }
+
+  .home-shell .hpk-top {
+    align-items: stretch;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .home-shell .hpk-all {
+    min-height: 48px;
+  }
+
+  .home-shell .hpk-try {
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+  }
+
+  .home-shell .hpk-card {
+    min-width: 0;
+    padding: 1.125rem;
+  }
+
+  .home-shell .hpk-card .pr {
+    flex-wrap: wrap;
+  }
+
+  .home-shell .hpk-fit {
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .home-shell .hpk-fit a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .home-shell .host-banner-inner {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .home-shell .host-banner-inner > .button {
+    min-height: 48px;
+    justify-content: center;
+    background: var(--blue);
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shell .card-deck-stage.is-mobile-rail .card-deck-card {
+    transition: none;
+  }
+}
