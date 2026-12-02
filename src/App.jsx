@@ -6,6 +6,7 @@ import { useAuth } from "./context/AuthContext";
 import { getCurrentPath } from "./lib/redirect";
 import { lazyRoute } from "./lib/lazyRoute";
 import { isCurrentUserAdmin } from "./lib/adminData";
+import "./styles/non-home-mobile.css";
 
 const HomePage = lazyRoute(() => import("./pages/HomePage"));
 const AboutPage = lazyRoute(() => import("./pages/AboutPage"));
