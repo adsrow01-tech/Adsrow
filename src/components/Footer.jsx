@@ -25,7 +25,7 @@ function Footer() {
             <MapPin size={15} />
             Vijayawada, Andhra Pradesh
           </p>
-          <p>Hyvi India Tech Realty Services (P) Limited<br />Support: adsrow01@gmail.com<br />+91 83746 22055</p>
+          <p>Hyvi India Tech Realty Services (P) Limited<br />Support: <a href="mailto:Hello@adsrow.com">Hello@adsrow.com</a><br />+91 83746 22055</p>
         </div>
 
         <div className="footer-column">

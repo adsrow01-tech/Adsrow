@@ -5,7 +5,7 @@ import { useEffect } from "react";
 // Structured arrays keep the approved legal content separate from presentation.
 const COMPANY_LEGAL_NAME = "Hyvi India Tech Realty Services (P) Limited";
 const REGISTERED_OFFICE = "D.No. 21-70/5-611, SKT Aavasa Apartments, Gollapudi, Krishna, Krishna - 521225, Andhra Pradesh";
-const SUPPORT_EMAIL = "adsrow01@gmail.com";
+const SUPPORT_EMAIL = "Hello@adsrow.com";
 const BUSINESS_PHONE = "+91 83746 22055";
 const GRIEVANCE_NAME = "Raviteja Nagulapali";
 const GRIEVANCE_EMAIL = "Nagulapalliravitejaa@gmail.com";
@@ -51,7 +51,7 @@ export const termsSections = [
   ["23. Grievance redressal", `Complaints about our services or the Website may be sent to our Grievance Officer, whose details are in Clause 15 of the Refund & Cancellation Policy and on the Website. Complaints will be acknowledged within 48 hours and resolved within one month of receipt.`],
   ["24. Changes to these Terms", `Adsrow may update these Terms from time to time. The updated Terms will be published on the Website with a revised "Last updated" date. Changes will not apply to bookings confirmed before the change, unless you agree otherwise.`],
   ["25. General", `25.1 Entire agreement: the Agreement, together with each Booking Confirmation, is the entire agreement between the parties for each Campaign. If they conflict, the Booking Confirmation prevails for that Campaign, then the Refund & Cancellation Policy, then these Terms.\n\n25.2 Relationship: the parties are independent contractors. Nothing in the Agreement creates a partnership, agency or employment relationship.\n\n25.3 Assignment: you may not transfer the Agreement without Adsrow's written consent. Adsrow may transfer it to an affiliate or a successor of its business.\n\n25.4 Notices: notices may be sent by WhatsApp to Adsrow's verified business account or the number you used to book, or by email to the addresses each party has provided. A notice is received when sent, if sent on a Working Day before 6 PM; otherwise on the next Working Day.\n\n25.5 Electronic acceptance: a booking confirmed on WhatsApp or by email, and payment through Adsrow's link, are valid acceptance under the Information Technology Act, 2000.\n\n25.6 Waiver and severability: a failure to enforce any term is not a waiver of it. If any term is held invalid, the rest of the Agreement continues in full force.`],
-  ["26. Contact", `Hyvi India Tech Realty Services (P) Limited, D.No. 21-70/5-611, SKT Aavasa Apartments, Gollapudi, Krishna, Krishna - 521225, Andhra Pradesh · WhatsApp: +91 83746 22055 · Email: adsrow01@gmail.com · CIN: U68200AP2025PTC122207 · GSTIN: 37AAICH3036N1Z9 · PAN: AAICH3036N`],
+  ["26. Contact", `Hyvi India Tech Realty Services (P) Limited, D.No. 21-70/5-611, SKT Aavasa Apartments, Gollapudi, Krishna, Krishna - 521225, Andhra Pradesh · WhatsApp: +91 83746 22055 · Email: ${SUPPORT_EMAIL} · CIN: U68200AP2025PTC122207 · GSTIN: 37AAICH3036N1Z9 · PAN: AAICH3036N`],
 ];
 
 export const refundSections = [
