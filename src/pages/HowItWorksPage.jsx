@@ -51,7 +51,7 @@ function HowItWorksPage() {
       <section className="how-hero">
         <div className="container how-hero-inner">
           <p className="eyebrow">HOW IT WORKS</p>
-          <h1>From first call to live screens in <span>{campaignTimelineDays}</span> days.</h1>
+          <h1>Go live on the same day</h1>
           <p className="how-hero-subtitle">You choose who and when. We handle the rest and show you the results.</p>
           <p className="how-timing-note">{campaignTimelineDays} days is a target timeline and is subject to confirmation for your campaign.</p>
         </div>

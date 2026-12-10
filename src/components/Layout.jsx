@@ -2,6 +2,17 @@ import { useEffect, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
+import HomeStickyCta from "./HomeStickyCta";
+
+const mobileStickyCtaExcludedPaths = new Set([
+  "/",
+  "/auth/callback",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/dashboard",
+]);
 
 export default function Layout() {
   const location = useLocation();
@@ -20,6 +31,7 @@ export default function Layout() {
       <Header />
       <main><Outlet /></main>
       <Footer />
+      {!mobileStickyCtaExcludedPaths.has(pathname) && !pathname.startsWith("/admin") && <HomeStickyCta />}
     </div>
   );
 }

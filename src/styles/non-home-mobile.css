@@ -6,6 +6,10 @@
   display: contents;
 }
 
+.site-shell:not(.home-shell) .home-sticky-cta {
+  display: none;
+}
+
 @media screen and (min-width: 320px) and (max-width: 600px) {
   /* The global 320px body minimum causes a horizontal scrollbar when the
      vertical scrollbar reduces the usable width on a 320px device. */
@@ -57,8 +61,62 @@
     justify-content: center;
   }
 
-  .site-shell:not(.home-shell) main {
+  .site-shell:not(.home-shell):has(.home-sticky-cta) main {
     min-width: 0;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-shell:not(.home-shell) .home-sticky-cta:not([hidden]) {
+    position: fixed;
+    z-index: 90;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem calc(var(--non-home-mobile-gutter) + env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px)) calc(var(--non-home-mobile-gutter) + env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--line);
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 -0.5rem 1.5rem rgb(18 21 43 / 8%);
+    -webkit-backdrop-filter: blur(0.75rem);
+    backdrop-filter: blur(0.75rem);
+  }
+
+  .site-shell:not(.home-shell) .home-sticky-cta[hidden] {
+    display: none;
+  }
+
+  .site-shell:not(.home-shell) .home-sticky-cta-link {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 0.5rem;
+    border: 1px solid var(--blue);
+    border-radius: 0.625rem;
+    background: var(--blue);
+    color: #fff;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .site-shell:not(.home-shell) .home-sticky-cta-whatsapp {
+    border-color: #25d366;
+    background: #25d366;
+    color: #fff;
+  }
+
+  .site-shell:not(.home-shell) .home-sticky-cta-whatsapp:hover,
+  .site-shell:not(.home-shell) .home-sticky-cta-whatsapp:focus-visible {
+    border-color: #1da851;
+    background: #1da851;
+    color: #fff;
   }
 
   .site-shell:not(.home-shell) main .container {
