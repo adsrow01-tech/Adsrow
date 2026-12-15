@@ -485,7 +485,7 @@ function HomePage() {
           </div>
           <div className="cta-actions">
             <Link className="button" to="/contact">Get My Free Plan <ArrowUpRight size={16} /></Link>
-            <a className="text-link" href="https://wa.me/918374622055" target="_blank" rel="noreferrer">WhatsApp Us <ArrowRight size={16} /></a>
+            <a className="text-link" href="https://wa.me/918374441348" target="_blank" rel="noreferrer">WhatsApp Us <ArrowRight size={16} /></a>
           </div>
         </div>
       </section>

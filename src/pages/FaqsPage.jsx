@@ -79,8 +79,8 @@ function FaqsPage() {
       <PageHero eyebrow="HELP CENTRE" title="Questions, answered.">
         <p className="page-hero-description faq-hero-contact">
           Can't find what you need? Call or WhatsApp{" "}
-          <a href="tel:+918374622055">+91 83746 22055</a>.{" "}
-          <a href="https://wa.me/918374622055" target="_blank" rel="noreferrer">Message us on WhatsApp</a>.
+          <a href="tel:+918374441348">+91 8374441348</a>.{" "}
+          <a href="https://wa.me/918374441348" target="_blank" rel="noreferrer">Message us on WhatsApp</a>.
         </p>
       </PageHero>
 

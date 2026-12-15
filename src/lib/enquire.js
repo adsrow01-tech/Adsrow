@@ -2,7 +2,7 @@ const REQUIRED_FIELD_MESSAGE = "Please add this so we can send your plan.";
 const PHONE_MESSAGE = "Enter a 10-digit mobile number.";
 
 export const ENQUIRY_SERVER_MESSAGE =
-  "Something went wrong on our side. Please try again, or WhatsApp us on +91 83746 22055.";
+  "Something went wrong on our side. Please try again, or WhatsApp us on +91 8374441348.";
 
 export function validateEnquiry(values = {}, requiredFields = []) {
   const errors = {};

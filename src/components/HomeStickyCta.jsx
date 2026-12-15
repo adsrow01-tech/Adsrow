@@ -88,7 +88,7 @@ function HomeStickyCta() {
       {isHomePage && !hidden && <div className="home-sticky-cta-clearance" aria-hidden="true" />}
       <nav className="home-sticky-cta" aria-label="Quick contact actions" hidden={hidden}>
         <Link className="home-sticky-cta-link home-sticky-cta-contact" to="/contact">Start for ₹99/day</Link>
-        <a className="home-sticky-cta-link home-sticky-cta-whatsapp" href="https://wa.me/918374622055" target="_blank" rel="noreferrer">WhatsApp Us</a>
+        <a className="home-sticky-cta-link home-sticky-cta-whatsapp" href="https://wa.me/918374441348" target="_blank" rel="noreferrer">WhatsApp Us</a>
       </nav>
     </>
   );

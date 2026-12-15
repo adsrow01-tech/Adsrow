@@ -427,7 +427,7 @@ function Header() {
         {isHomePage && (
           <a
             className="home-mobile-whatsapp"
-            href="https://wa.me/918374622055"
+            href="https://wa.me/918374441348"
             target="_blank"
             rel="noreferrer"
             aria-label="Chat with Adsrow on WhatsApp"
