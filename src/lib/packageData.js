@@ -1,4 +1,4 @@
-export const ADSROW_WHATSAPP_NUMBER = "918374622055";
+export const ADSROW_WHATSAPP_NUMBER = "918374441348";
 export { campaignScreenPricing } from "./siteContent";
 
 export const packageCommitments = [

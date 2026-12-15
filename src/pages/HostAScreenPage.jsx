@@ -176,7 +176,7 @@ function HostAScreenPage() {
             </div>
             <div className="host-final-actions">
               <Link className="button" to={venueEnquiryLink}>Request a Site Visit <ArrowUpRight size={16} /></Link>
-              <a className="host-phone-link" href="tel:+918374622055"><Phone size={16} />Call +91 83746 22055</a>
+              <a className="host-phone-link" href="tel:+918374441348"><Phone size={16} />Call +91 8374441348</a>
             </div>
           </div>
         </div>

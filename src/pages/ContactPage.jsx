@@ -148,11 +148,11 @@ function SuccessState({ kind }) {
 }
 
 function EnquiryServerError() {
-  const [beforePhone, afterPhone] = ENQUIRY_SERVER_MESSAGE.split("+91 83746 22055");
+  const [beforePhone, afterPhone] = ENQUIRY_SERVER_MESSAGE.split("+91 8374441348");
   return (
     <p className="form-status form-error" role="alert">
       {beforePhone}
-      <a href="https://wa.me/918374622055" target="_blank" rel="noreferrer">+91 83746 22055</a>
+      <a href="https://wa.me/918374441348" target="_blank" rel="noreferrer">+91 8374441348</a>
       {afterPhone}
     </p>
   );
@@ -280,8 +280,8 @@ function ContactPanel() {
   return (
     <aside className="contact-panel ads-card ads-card-interactive ads-accent-1" aria-labelledby="contact-panel-title">
       <h2 id="contact-panel-title">Prefer to talk?</h2>
-      <a href="tel:+918374622055"><Phone size={18} /><span><strong>Call or WhatsApp</strong><br />+91 83746 22055</span></a>
-      <a href="https://wa.me/918374622055" target="_blank" rel="noreferrer"><MessageCircle size={18} /><span>Message us on WhatsApp</span></a>
+      <a href="tel:+918374441348"><Phone size={18} /><span><strong>Call or WhatsApp</strong><br />+91 8374441348</span></a>
+      <a href="https://wa.me/918374441348" target="_blank" rel="noreferrer"><MessageCircle size={18} /><span>Message us on WhatsApp</span></a>
       <p><MapPin size={18} /><span><strong>Location</strong><br />Vijayawada, Andhra Pradesh</span></p>
     </aside>
   );

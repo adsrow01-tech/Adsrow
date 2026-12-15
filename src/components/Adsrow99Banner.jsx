@@ -103,7 +103,7 @@ export default function Adsrow99Banner() {
     "",
     "Thank you!",
   ].join("\n");
-  const whatsappHref = `https://wa.me/918374622055?text=${encodeURIComponent(enquiryMessage)}`;
+  const whatsappHref = `https://wa.me/918374441348?text=${encodeURIComponent(enquiryMessage)}`;
 
   return (
     <section className="ar99-calc" aria-labelledby="ar99-calc-title">
