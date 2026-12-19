@@ -89,23 +89,6 @@ function AboutPage() {
         </div>
       </section>
 
-      <section className="section about-founder-section">
-        <div className="container">
-          <SectionHeading eyebrow="LEADERSHIP" title="Founder & CEO" />
-          <article className="about-founder-card ads-card ads-card-interactive ads-accent-1">
-            <div className="about-founder-mark" aria-hidden="true">
-              <span>RN</span>
-              <small>FOUNDER & CEO</small>
-            </div>
-            <div className="about-founder-copy">
-              <p className="eyebrow">FOUNDER & CEO</p>
-              <h2>Raviteja Nagulapalli</h2>
-              <p>Raviteja has spent 10 years building relationships with developers, businesses and agencies across Andhra Pradesh. He founded Adsrow to give local brands a better way to reach their city.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-
       <section className="section section-soft about-final-section">
         <div className="container">
           <div className="about-final-cta ads-card ads-card-featured ads-card-interactive">

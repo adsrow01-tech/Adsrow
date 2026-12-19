@@ -166,7 +166,7 @@
     overflow-wrap: anywhere;
   }
 
-  .site-shell:not(.home-shell) main :is(.section-heading h2, .section-title, .about-story-copy h2, .about-founder-copy h2, .about-final-cta h2, .how-section-heading h2, .how-cta-card h2, .network-final-cta h2, .host-final-cta h2, .pk-section-title, .pk-final-box h2, .blog-newsletter h2, .auth-aside-copy h2) {
+  .site-shell:not(.home-shell) main :is(.section-heading h2, .section-title, .about-story-copy h2, .about-final-cta h2, .how-section-heading h2, .how-cta-card h2, .network-final-cta h2, .host-final-cta h2, .pk-section-title, .pk-final-box h2, .blog-newsletter h2, .auth-aside-copy h2) {
     font-size: var(--non-home-mobile-h2);
     line-height: 1.18;
     letter-spacing: -0.035em;
@@ -178,7 +178,7 @@
     line-height: 1.3;
   }
 
-  .site-shell:not(.home-shell) main :is(.page-hero-description, .body-copy, .about-story-copy p:not(.eyebrow), .about-founder-copy > p:last-child, .how-hero-subtitle, .how-cta-card > div > p:last-child, .blog-lead, .blog-article-content, .legal-content p, .host-screen-hero-copy .page-hero-description, .network-hero-copy .page-hero-description, .auth-intro, .dashboard-card-heading p, .contact-success p, .faq-answer) {
+  .site-shell:not(.home-shell) main :is(.page-hero-description, .body-copy, .about-story-copy p:not(.eyebrow), .how-hero-subtitle, .how-cta-card > div > p:last-child, .blog-lead, .blog-article-content, .legal-content p, .host-screen-hero-copy .page-hero-description, .network-hero-copy .page-hero-description, .auth-intro, .dashboard-card-heading p, .contact-success p, .faq-answer) {
     font-size: var(--non-home-mobile-body);
     line-height: 1.6;
   }
