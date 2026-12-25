@@ -183,7 +183,7 @@ function HomePage() {
             <article className="home-quick-card home-quick-card-1">
               <span className="home-quick-card-num" aria-hidden="true"></span>
               <p className="home-quick-card-eyebrow">ADSROW IN 10 SECONDS</p>
-              <h2 className="home-quick-card-title">Simple as<br />1·2·3</h2>
+              <h2 className="home-quick-card-title">How Screen Ads Work</h2>
             </article>
             <article className="home-quick-card home-quick-card-2">
               <span className="home-quick-card-num" aria-hidden="true">01</span>
@@ -262,8 +262,8 @@ function HomePage() {
         <div className="container">
           <div className="home-network-intro">
             <p className="eyebrow">THE ADSROW NETWORK</p>
-            <h2>Not where they pass. <span>Where they pause.</span></h2>
-            <p className="home-network-description">We install screens where people stand still, then connect them into one network you can book with a single call. Morning at home, noon at work, evening at the checkout: one campaign covers it all.</p>
+            <h2>Advertise <span>Where People Pause</span></h2>
+            <p className="home-network-description">Digital out-of-home advertising (DOOH) reaches people as they go about their day. With Adsrow, you can book indoor digital advertising in Vijayawada with one call.</p>
           </div>
           <div className="home-network-cards">
             <div className="home-network-card">
@@ -285,8 +285,8 @@ function HomePage() {
       <section className="section home-venues-section" aria-label="Venue selection">
         <div className="container">
           <div className="home-network-venues">
-            <h2>Home. Work. Coffee. Workout. <span>Your ad is part of their routine.</span></h2>
-            <p className="home-venues-sub">Choose one type of place or mix them all. Each one reaches a different audience in a different frame of mind.</p>
+            <h2>Explore Advertising Screens in <span>Vijayawada</span></h2>
+            <p className="home-venues-sub">Choose apartment advertising in lift lobbies to reach families, or try gym advertising to reach fitness enthusiasts.</p>
           </div>
         </div>
         <CardDeckCarousel />
@@ -417,7 +417,7 @@ function HomePage() {
 
       <section ref={benefitsSectionRef} className="section section-soft home-benefits-section">
         <div className="container">
-          <div className="home-benefits-heading"><SectionHeading centered className="home-section-heading" description="Everything you need to reach the right people, and prove it." title={<>One network. <span>Six</span> reasons it works harder.</>} /></div>
+          <div className="home-benefits-heading"><SectionHeading centered className="home-section-heading" description="Six ways Adsrow helps you plan and track local business advertising." title={<>Reach Local Audiences <span>Throughout Their Day</span></>} /></div>
           <HomeReasonsHub prefersReducedMotion={prefersReducedMotion} />
         </div>
       </section>
@@ -463,7 +463,7 @@ function HomePage() {
         <div className="container host-banner-inner">
           <div>
             <p className="eyebrow eyebrow-light">FOR VENUE OWNERS</p>
-            <h2 className="home-heading home-heading-on-dark">Turn your space into a screen that works for you.</h2>
+            <h2 className="home-heading home-heading-on-dark">Host an Adsrow Advertising Screen</h2>
             <p>We install and maintain the screen, and you get space for your own offers and notices.</p>
             <ul className="host-venue-chips" aria-label="Venue types that host Adsrow screens">
               <li>Cafés</li>
@@ -481,7 +481,7 @@ function HomePage() {
         <div className="container simple-cta ads-card ads-card-interactive ads-accent-1">
           <div>
             <p className="eyebrow">READY TO GET STARTED?</p>
-            <h2 className="home-heading">Tell us who you want to reach. We'll put you <span>in front of them.</span></h2>
+            <h2 className="home-heading">Plan Your Advertising Campaign <span>in Vijayawada</span></h2>
             <p>Get a free plan with venues, a schedule and a clear price. No obligation.</p>
           </div>
           <div className="cta-actions">

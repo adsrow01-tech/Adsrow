@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
-import { canonicalUrl } from "../lib/canonicalUrl.mjs";
+import { applyMetadata } from "../lib/routeHead.mjs";
 import { fetchPublishedBlogPost, fetchPublishedBlogPosts } from "../lib/blog";
 
 // Existing public slugs remain available while editorial content is migrated.
@@ -17,34 +17,30 @@ const baseCategories = [["all", "All"], ["guides", "Guides"], ["design", "Ad des
 const slugify = (value) => (value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fromRow = (post) => ({ ...post, label: post.category || "General", category: slugify(post.category || "general"), image: post.featured_image_url || "", alt: post.title, read: `${Math.max(1, Math.ceil((post.content || "").trim().split(/\s+/).length / 200))} min read`, live: true });
 
-function usePageMeta(title, description, path, type = "website") {
-  useEffect(() => {
-    document.title = title;
-    const pageUrl = canonicalUrl(path);
-    const setMeta = (name, content, property = false) => {
-      const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;
-      let node = document.querySelector(selector);
-      if (!node) { node = document.createElement("meta"); property ? node.setAttribute("property", name) : node.name = name; document.head.appendChild(node); }
-      node.content = content || "";
-    };
-    setMeta("description", description); setMeta("robots", "index, follow");
-    setMeta("og:title", title, true); setMeta("og:description", description, true); setMeta("og:type", type, true); setMeta("og:url", pageUrl, true);
-    setMeta("twitter:card", "summary_large_image"); setMeta("twitter:title", title); setMeta("twitter:description", description);
-    const canonicalTags = document.querySelectorAll('link[rel="canonical"]');
-    let canonical = canonicalTags[0];
-    if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonicalTags.forEach((tag, index) => { if (index > 0) tag.remove(); }); canonical.href = pageUrl;
-    return () => { document.title = "Adsrow | Local Digital Advertising"; };
-  }, [title, description, path, type]);
-}
-
 function ArticleVisual({ article, featured = false }) {
   if (article.image) return <div className="blog-visual"><img src={article.image} alt={article.alt || article.title} width={featured ? 720 : 480} height={featured ? 405 : 270} loading={featured ? "eager" : "lazy"} /></div>;
   return <div className={`blog-visual blog-visual-${article.tone || "blue"}`} aria-hidden="true">{article.visual || article.label}</div>;
 }
 
 function ArticleCard({ article }) {
-  return <Link className="blog-card" to={`/blog/${article.slug}`}><ArticleVisual article={article} /><div className="blog-card-body"><span className="blog-cat">{article.label}</span><h3>{article.title}</h3><p>{article.excerpt}</p><div className="blog-meta"><span>{article.author || "Adsrow Team"}</span><i /><span>{article.published_at ? new Date(article.published_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "Publication pending"}</span><i /><span>{article.read}</span></div></div></Link>;
+  const content = (
+    <>
+      <ArticleVisual article={article} />
+      <div className="blog-card-body">
+        <span className="blog-cat">{article.label}</span>
+        <h3>{article.title}</h3>
+        <p>{article.excerpt}</p>
+        <div className="blog-meta">
+          <span>{article.author || "Adsrow Team"}</span><i />
+          <span>{article.published_at ? new Date(article.published_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "Publication pending"}</span>
+          <i /><span>{article.read}</span>
+        </div>
+      </div>
+    </>
+  );
+  return article.live
+    ? <Link className="blog-card" to={`/blog/${article.slug}`}>{content}</Link>
+    : <article className="blog-card">{content}</article>;
 }
 
 export function BlogPage() {
@@ -69,7 +65,6 @@ export function BlogPage() {
   }, [articles]);
   const featured = publishedPosts[0] || null;
   const filtered = useMemo(() => articles.filter((article) => (category === "all" || article.category === category) && (!query.trim() || `${article.title} ${article.excerpt} ${article.label} ${(article.tags || []).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase()))), [articles, category, query]);
-  usePageMeta("Blog | Adsrow · Local Advertising Ideas for Vijayawada Businesses", "Guides, ideas and local marketing tips for Vijayawada businesses from the Adsrow team.", "/blog");
   return <div className="blog-page">
     <section className="blog-hero"><div className="container"><div className="blog-hero-grid"><div><p className="eyebrow">The Adsrow blog</p><h1>Ideas to get your business <span>noticed locally.</span></h1><p className="blog-lead">Practical guides on screen advertising, ad design and reaching customers in Vijayawada, from the Adsrow team.</p></div><label className="blog-search"><Search size={20} aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search articles, e.g. QR codes" aria-label="Search articles" /></label></div><div className="blog-chips" role="group" aria-label="Filter by category">{categories.map(([value, label]) => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}</div></div></section>
     {featured && <section className="blog-featured"><div className="container"><Link className="blog-feature-card" to={`/blog/${featured.slug}`}><ArticleVisual article={featured} featured /><div className="blog-feature-copy"><span className="blog-cat">Featured · {featured.label}</span><h2>{featured.title}</h2><p>{featured.excerpt}</p><div className="blog-meta"><span>{featured.author}</span><i /><span>{new Date(featured.published_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span><i /><span>{featured.read}</span></div></div></Link></div></section>}
@@ -85,7 +80,7 @@ function usePublishedArticle(slug) {
     fetchPublishedBlogPost(slug).then(({ data }) => { if (active && data) setArticle(fromRow(data)); }).catch(() => {});
     return () => { active = false; };
   }, [slug]);
-  return article;
+  return article?.slug === slug ? article : null;
 }
 
 export function BlogArticlePage() {
@@ -95,6 +90,10 @@ export function BlogArticlePage() {
   const article = liveArticle || legacyArticle;
   const title = article?.seo_title || article?.title || "Adsrow article";
   const description = article?.seo_description || article?.excerpt || "Adsrow article not found.";
-  usePageMeta(`${title} | Adsrow`, description, `/blog/${slug || ""}`, "article");
+  const published = Boolean(liveArticle);
+  useLayoutEffect(() => {
+    const robots = published ? "index, follow" : "noindex, nofollow";
+    applyMetadata(`/blog/${slug}`, [`${title} | Adsrow`, description, robots], "article");
+  }, [slug, title, description, published]);
   return <main className="blog-article-page"><div className="container blog-article"><Link className="blog-back" to="/blog">← Back to Blog</Link>{article ? <><p className="eyebrow">{article.label || article.category || "Adsrow blog"}</p><h1>{article.title}</h1><div className="blog-article-meta">{article.author || "Adsrow Team"}{article.published_at && ` · ${new Date(article.published_at).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}`}</div><ArticleVisual article={article} featured />{article.live ? <article className="blog-article-content">{article.content.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</article> : <div className="blog-article-pending"><h2>Article pending publication</h2><p>The complete approved article content is not available in the current project. This page remains available at its existing URL while content is prepared.</p><Link className="button" to="/contact">Talk to Adsrow</Link></div>}</> : <div className="blog-article-pending"><h1>Article not found</h1><p>This article is not available.</p><Link className="button" to="/blog">Return to Blog</Link></div>}</div></main>;
 }

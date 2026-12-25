@@ -111,7 +111,7 @@ export default function Adsrow99Banner() {
         <div className="ar99-calc-copy">
           <p className="ar99-calc-eyebrow">Big reach. Small budget.</p>
           <h2 id="ar99-calc-title">
-            Start at ₹99 a day. <span>Grow when it works.</span>
+            Digital Ad Packages <span>from ₹99 a Day</span>
           </h2>
           <p className="ar99-calc-description">
             Pick how many screens near your business you want. See your daily price, plays and reach instantly. Free ad design on your first campaign.

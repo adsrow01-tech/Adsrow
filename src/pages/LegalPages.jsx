@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
 
 // The supplied DOCX files are the source of truth. Keeping the text in structured
 // Structured arrays keep the approved legal content separate from presentation.
@@ -101,13 +100,6 @@ function slugify(value) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 
 function LegalLayout({ title, documentDate, sections }) {
   const publishedSections = getPublishedLegalSections(sections);
-  useEffect(() => {
-    document.title = `${title} | Adsrow`;
-    let robots = document.querySelector('meta[name="robots"]');
-    if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); }
-    robots.content = "noindex, nofollow";
-    return () => { document.title = "Adsrow | Local Digital Advertising"; };
-  }, [title]);
   return (
     <main className="legal-page section">
       <div className="container legal-container">
