@@ -47,7 +47,7 @@ function HowItWorksPage() {
   }, []);
 
   return (
-    <main className="how-it-works-page">
+    <div className="how-it-works-page">
       <section className="how-hero">
         <div className="container how-hero-inner">
           <p className="eyebrow">HOW IT WORKS</p>
@@ -92,7 +92,7 @@ function HowItWorksPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

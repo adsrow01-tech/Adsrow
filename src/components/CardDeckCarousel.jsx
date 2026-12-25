@@ -20,9 +20,7 @@ export default function CardDeckCarousel() {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [isMobileRail, setIsMobileRail] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches
-  );
+  const [isMobileRail, setIsMobileRail] = useState(false);
   const pointerStart = useRef(null);
   const isTouchScrolling = useRef(false);
   const skipActiveScrollRef = useRef(false);

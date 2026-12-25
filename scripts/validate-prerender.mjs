@@ -19,6 +19,59 @@ const pages = [
   { name: "Host a Screen", route: "/host-a-screen", file: "host-a-screen/index.html" },
 ];
 
+// Match body copy outside the heading, so a valid head or shared layout
+// cannot mask an empty page or a different route's rendered content.
+const routeCopy = {
+  "/": ["Your ad plays on screens in lift lobbies", "gyms, supermarkets", "Get My Free Plan"],
+  "/about": ["Adsrow is a Vijayawada company"],
+  "/network": ["Ask for the full venue list"],
+  "/packages": ["Every pack targets a different crowd"],
+  "/how-it-works": ["You choose who and when"],
+  "/why-adsrow": ["community-based alternative to roadside billboards"],
+  "/faqs": ["Where are your screens?"],
+  "/blog": ["Practical guides on screen advertising"],
+  "/contact": ["Tell us your audience or venue"],
+  "/host-a-screen": ["We work with venue owners"],
+};
+
+function textContent(fragment) {
+  return fragment.replace(/<[^>]+>/g, " ").replace(/&(?:nbsp|#160);/gi, " ").replace(/\s+/g, " ").trim();
+}
+
+function validatePublicBody(page, html) {
+  const verify = (label, passed) => check(page.name + ": " + label, passed);
+  // Inspect only the generated React markup, excluding inert content.
+  const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "";
+  const markup = body.replace(/<!--[\s\S]*?-->|<(script|style|template|noscript|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  const root = markup.match(/<div id="root">([\s\S]*)<\/div>\s*$/i)?.[1] ?? "";
+  const main = root.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
+  const heading = main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "";
+  const copy = textContent(main.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi, ""));
+  verify("Populated React root", textContent(root).length > 0);
+  verify("No loading or suspended fallback", !/loading-screen|Preparing your advertising experience|<!--\$[!?]/i.test(body));
+  verify("One populated main", getTags(root, "main").length === 1 && copy.length >= 80);
+  const title = textContent(heading);
+  verify("One meaningful H1", getTags(markup, "h1").length === 1 &&
+    (title.match(/[a-z]{2,}/gi) ?? []).length >= 2 && !/^(loading|please wait|sign in|log in)/i.test(title));
+  verify("Route-specific copy", routeCopy[page.route].every((phrase) => copy.includes(phrase)));
+
+  const nav = root.match(/<nav\b[^>]*\bid="primary-navigation"[^>]*>([\s\S]*?)<\/nav>/i)?.[1] ?? "";
+  const paths = new Set();
+  for (const [ , attrs, label] of nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const href = attrs.match(/\shref="(\/[^"]*)"/i)?.[1];
+    if (href && textContent(label)) paths.add(href.replace(/\/$/, ""));
+  }
+  verify("Crawlable public navigation", ["/network", "/packages", "/contact"].every((url) => paths.has(url)));
+  if (page.route === "/") {
+    verify("Enquiry and WhatsApp links", /<a\b[^>]*\shref="\/contact\/?"/.test(main) && /<a\b[^>]*\shref="https:\/\/wa\.me\/\d+/.test(main));
+  }
+  verify("No account screens", !/type="password"|auth-page|auth-card|admin-gate|dashboard-page|checking your account|sign in to your account/i.test(markup));
+  // Never log suspected personal information or credentials on failure.
+  const emails = html.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi) ?? [];
+  verify("Only public contact emails", emails.every((email) => email.toLowerCase() === "hello@adsrow.com"));
+  verify("No private session or account markers", !/header-account|header-user-label|header-signout|href="\/(?:dashboard|admin)\b|access_token|refresh_token|user_metadata|app_metadata|email_confirmed_at|user_id|session_id|eyJ[\w-]+\.[\w-]+\.[\w-]+/i.test(html));
+}
+
 const legalPages = [
   { name: "Terms", file: "terms/index.html" },
   { name: "Privacy", file: "privacy/index.html" },
@@ -257,6 +310,7 @@ for (const page of pages) {
   check(`${page.name}: File exists`, true);
 
   validatePageMetadata(page, html);
+  validatePublicBody(page, html);
 }
 
 // --------------------------------------------------

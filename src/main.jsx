@@ -4,7 +4,6 @@ import { BrowserRouter } from "react-router-dom";
 import "./globals.css";
 import "./styles/adsrow-99-banner.css";
 import "./styles/home-benefits.css";
-import { AuthProvider } from "./context/AuthContext";
 import App from "./App";
 import "./styles/loading-screen.css";
 
@@ -12,7 +11,7 @@ const rootElement = document.getElementById("root");
 const app = (
   <React.StrictMode>
     <BrowserRouter>
-      <AuthProvider><App /></AuthProvider>
+      <App />
     </BrowserRouter>
   </React.StrictMode>
 );

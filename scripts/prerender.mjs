@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "vite";
 import React from "react";
@@ -157,6 +157,22 @@ function createMetadata({ title, description, robots, canonical }) {
 const template = await readFile(path.join(root, "index.html"), "utf8");
 const cleanTemplate = cleanHtmlTemplate(template);
 
+// Vite normally inserts these lazy chunks' styles only when JS runs.
+const assets = await readdir(path.join(root, "assets"));
+const styledRoutes = new Map([
+  ["/", "HomePage"],
+  ["/network", "NetworkPage"],
+  ["/packages", "PackageComparisonPage"],
+]);
+
+function routeStyles(route) {
+  const chunk = styledRoutes.get(route);
+  if (!chunk) return "";
+  const css = assets.find((file) => file.startsWith(chunk + "-") && file.endsWith(".css"));
+  if (!css) throw new Error("Missing route stylesheet for " + route);
+  return '<link rel="stylesheet" crossorigin href="/assets/' + css + '">';
+}
+
 mark("Loaded and cleaned Vite HTML template");
 
 // Components use browser APIs only in effects or event handlers.
@@ -206,13 +222,7 @@ try {
 
   mark("Created Vite SSR server with file watching disabled");
 
-  const [
-    { default: App, preloadAppRoutes },
-    { AuthProvider },
-  ] = await Promise.all([
-    vite.ssrLoadModule("/src/App.jsx"),
-    vite.ssrLoadModule("/src/context/AuthContext.jsx"),
-  ]);
+  const { default: App, preloadAppRoutes } = await vite.ssrLoadModule("/src/App.jsx");
 
   mark("Loaded React SSR modules");
 
@@ -225,11 +235,7 @@ try {
       React.createElement(
         StaticRouter,
         { location: route },
-        React.createElement(
-          AuthProvider,
-          null,
-          React.createElement(App)
-        )
+        React.createElement(App)
       )
     );
 
@@ -244,7 +250,7 @@ try {
     });
 
     const html = replaceRoot(
-      replaceHead(cleanTemplate, metadata),
+      replaceHead(cleanTemplate, metadata + routeStyles(route)),
       appHtml
     );
 
@@ -290,11 +296,7 @@ try {
     React.createElement(
       StaticRouter,
       { location: "/__not-found__" },
-      React.createElement(
-        AuthProvider,
-        null,
-        React.createElement(App)
-      )
+      React.createElement(App)
     )
   );
 

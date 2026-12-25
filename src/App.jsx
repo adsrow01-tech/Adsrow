@@ -1,8 +1,8 @@
 import React, { Suspense } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
 import LoadingScreen from "./components/LoadingScreen";
-import { useAuth } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { getCurrentPath } from "./lib/redirect";
 import { lazyRoute } from "./lib/lazyRoute";
 import { isCurrentUserAdmin } from "./lib/adminData";
@@ -74,6 +74,13 @@ function LegacyPackagesRedirect() {
   return <Navigate to={`/packages${location.search}${location.hash}`} replace />;
 }
 
+// Wait for session restoration only on account routes. Authorization stays
+// in the protected pages, independently of this initialization boundary.
+function SessionBoundary() {
+  const { loading } = useAuth();
+  return loading ? <LoadingScreen /> : <Outlet />;
+}
+
 function ProtectedDashboardPage() {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -98,12 +105,33 @@ function ProtectedDashboardPage() {
 export default function App() {
   return (
     <AppErrorBoundary>
+      {/* Keep session updates inside the hydrating boundary so they cannot
+          replace the static DOM while the initial route chunk loads. */}
       <Suspense fallback={<LoadingScreen />}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </Suspense>
+    </AppErrorBoundary>
+  );
+}
+
+function AppRoutes() {
+  return (
       <Routes>
-        <Route path="/admin" element={<AdminPage />} />
+        <Route element={<SessionBoundary />}>
+          <Route path="/admin" element={<AdminPage />} />
+        </Route>
         <Route path="/partner-form" element={<LegacyPartnerFormRedirect />} />
         <Route element={<Layout />}>
-        <Route path="/auth/callback" element={<OAuthCallbackPage />} />
+        <Route element={<SessionBoundary />}>
+          <Route path="/auth/callback" element={<OAuthCallbackPage />} />
+          <Route path="/dashboard" element={<ProtectedDashboardPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/packages" element={<PackageComparisonPage />} />
@@ -117,21 +145,14 @@ export default function App() {
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/advertise" element={<LegacyAdvertiseRedirect />} />
         <Route path="/advertise/enquiry" element={<LegacyPartnerFormRedirect />} />
-        <Route path="/dashboard" element={<ProtectedDashboardPage />} />
         <Route path="/host-a-screen" element={<HostAScreenPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refund-policy" element={<RefundPolicyPage />} />
         <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-      </Suspense>
-    </AppErrorBoundary>
   );
 }
 
