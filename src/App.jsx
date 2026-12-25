@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { matchPath, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { applyMetadata } from "./lib/routeHead.mjs";
 import Layout from "./components/Layout";
 import LoadingScreen from "./components/LoadingScreen";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -117,6 +118,12 @@ export default function App() {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+  React.useLayoutEffect(() => {
+    // The article component owns its data-dependent head, including pending state.
+    if (!matchPath("/blog/:slug", pathname)) applyMetadata(pathname);
+  }, [pathname]);
+
   return (
       <Routes>
         <Route element={<SessionBoundary />}>

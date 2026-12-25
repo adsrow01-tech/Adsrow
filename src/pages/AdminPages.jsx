@@ -37,27 +37,6 @@ function AdminBadge({ status }) {
   return <span className="admin-badge" data-status={status}>{STATUS_LABEL[status] ?? status}</span>;
 }
 
-function useAdminPageMeta() {
-  useEffect(() => {
-    const previousTitle = document.title;
-    let robotsTag = document.querySelector('meta[name="robots"]');
-    const createdTag = !robotsTag;
-    const previousContent = robotsTag?.getAttribute("content");
-    document.title = "Adsrow Admin · Internal";
-    if (createdTag) {
-      robotsTag = document.createElement("meta");
-      robotsTag.setAttribute("name", "robots");
-      document.head.appendChild(robotsTag);
-    }
-    robotsTag.setAttribute("content", "noindex, nofollow");
-    return () => {
-      document.title = previousTitle;
-      if (createdTag) robotsTag.remove();
-      else if (previousContent !== null) robotsTag.setAttribute("content", previousContent);
-    };
-  }, []);
-}
-
 function AdminPageHead({ title, note, action }) {
   return <div className="admin-page-head"><div><h1>{title}</h1>{note && <p>{note}</p>}</div>{action}</div>;
 }
@@ -424,7 +403,6 @@ function AdminSettingsView({ user }) {
 export function ProtectedAdminPage() {
   const { user, loading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(null); // null = checking with the database
-  useAdminPageMeta();
   const userId = user?.id;
   useEffect(() => {
     if (!userId) {

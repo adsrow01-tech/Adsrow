@@ -4,6 +4,7 @@ import { createServer } from "vite";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
+import { routes, service, serviceId, accountMeta, notFoundMeta } from "../src/lib/marketingRoutes.mjs";
 import { canonicalUrl } from "../src/lib/canonicalUrl.mjs";
 
 const startedAt = Date.now();
@@ -11,74 +12,6 @@ const mark = (message) =>
   console.log(`[prerender +${Date.now() - startedAt}ms] ${message}`);
 
 const root = path.resolve("dist");
-
-const routes = {
-  "/": [
-    "Adsrow | Local Digital Screen Advertising",
-    "Adsrow helps businesses reach local audiences through digital advertising screens.",
-    "index, follow",
-  ],
-  "/about": [
-    "About Adsrow | Local Digital Advertising",
-    "Learn how Adsrow helps businesses reach local audiences through digital screens.",
-    "index, follow",
-  ],
-  "/network": [
-    "Adsrow Network | Digital Advertising Screens",
-    "Explore Adsrow digital advertising screens across local venues and communities.",
-    "index, follow",
-  ],
-  "/packages": [
-    "Packages | Adsrow",
-    "Explore Adsrow campaign packages and audience options.",
-    "index, follow",
-  ],
-  "/how-it-works": [
-    "How It Works | Adsrow",
-    "See how Adsrow campaigns work from planning to proof of play.",
-    "index, follow",
-  ],
-  "/why-adsrow": [
-    "Why Adsrow | Local Digital Advertising",
-    "See why businesses use Adsrow to reach nearby customers.",
-    "index, follow",
-  ],
-  "/faqs": [
-    "FAQs | Adsrow",
-    "Answers to common questions about Adsrow advertising campaigns and screens.",
-    "index, follow",
-  ],
-  "/blog": [
-    "Blog | Adsrow · Local Advertising Ideas for Vijayawada Businesses",
-    "Guides, ideas and local marketing tips for Vijayawada businesses from the Adsrow team.",
-    "index, follow",
-  ],
-  "/contact": [
-    "Contact Adsrow",
-    "Contact the Adsrow team about local digital advertising campaigns and venue partnerships.",
-    "index, follow",
-  ],
-  "/host-a-screen": [
-    "Host a Screen | Adsrow",
-    "Join the Adsrow venue network and host a digital advertising screen.",
-    "index, follow",
-  ],
-  "/terms": [
-    "Terms of Service | Adsrow",
-    "Adsrow Terms of Service.",
-    "noindex, nofollow",
-  ],
-  "/privacy": [
-    "Privacy Policy | Adsrow",
-    "Adsrow Privacy Policy.",
-    "noindex, nofollow",
-  ],
-  "/refund-policy": [
-    "Refund and Cancellation Policy | Adsrow",
-    "Adsrow Refund and Cancellation Policy.",
-    "noindex, nofollow",
-  ],
-};
 
 const escapeHtml = (value) =>
   String(value)
@@ -125,7 +58,7 @@ function replaceRoot(html, content) {
   return html.replace(rootPattern, `<div id="root">${content}</div>`);
 }
 
-function createMetadata({ title, description, robots, canonical }) {
+function createMetadata([title, description, robots], canonical, card = "summary_large_image") {
   const safeTitle = escapeHtml(title);
   const safeDescription = escapeHtml(description);
 
@@ -148,7 +81,7 @@ function createMetadata({ title, description, robots, canonical }) {
     <meta property="og:description" content="${safeDescription}">
     ${openGraphUrl}
     <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="${card}">
     <meta name="twitter:title" content="${safeTitle}">
     <meta name="twitter:description" content="${safeDescription}">
   `;
@@ -230,7 +163,7 @@ try {
   mark("Preloaded route modules");
 
   // Generate prerendered HTML for every configured route.
-  for (const [route, [title, description, robots]] of Object.entries(routes)) {
+  for (const [route, metadataValues] of Object.entries(routes)) {
     const appHtml = renderToString(
       React.createElement(
         StaticRouter,
@@ -240,17 +173,15 @@ try {
     );
 
     const canonical =
-      robots === "noindex, nofollow" ? null : canonicalUrl(route);
+      metadataValues[2] === "noindex, nofollow" ? null : canonicalUrl(route);
 
-    const metadata = createMetadata({
-      title,
-      description,
-      robots,
-      canonical,
-    });
+    const metadata = createMetadata(metadataValues, canonical);
 
+    const schema = route === "/"
+      ? `<script type="application/ld+json" id="${serviceId}">${JSON.stringify(service)}</script>`
+      : "";
     const html = replaceRoot(
-      replaceHead(cleanTemplate, metadata + routeStyles(route)),
+      replaceHead(cleanTemplate, metadata + schema + routeStyles(route)),
       appHtml
     );
 
@@ -272,11 +203,7 @@ try {
 
   // SPA fallback document.
   // The root remains empty because React createRoot() renders on the client.
-  const appMetadata = `
-    <title>Adsrow</title>
-    <meta name="description" content="Sign in to or manage your Adsrow advertising account.">
-    <meta name="robots" content="noindex, nofollow">
-  `;
+  const appMetadata = createMetadata(accountMeta);
 
   const appDocument = replaceRoot(
     replaceHead(cleanTemplate, appMetadata),
@@ -300,17 +227,7 @@ try {
     )
   );
 
-  const notFoundMetadata = `
-    <title>Page not found | Adsrow</title>
-    <meta name="description" content="The requested Adsrow page could not be found.">
-    <meta name="robots" content="noindex, nofollow">
-    <meta property="og:title" content="Page not found | Adsrow">
-    <meta property="og:description" content="The requested Adsrow page could not be found.">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Page not found | Adsrow">
-    <meta name="twitter:description" content="The requested Adsrow page could not be found.">
-  `;
+  const notFoundMetadata = createMetadata(notFoundMeta, null, "summary");
 
   const notFoundDocument = replaceRoot(
     replaceHead(cleanTemplate, notFoundMetadata),

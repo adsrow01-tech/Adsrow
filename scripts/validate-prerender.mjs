@@ -1,5 +1,6 @@
 import { readFile, access } from "node:fs/promises";
 import path from "node:path";
+import { marketingRoutes } from "../src/lib/marketingRoutes.mjs";
 import { canonicalUrl } from "../src/lib/canonicalUrl.mjs";
 
 const dist = path.resolve("dist");
@@ -311,6 +312,25 @@ for (const page of pages) {
 
   validatePageMetadata(page, html);
   validatePublicBody(page, html);
+
+  const [title, description] = marketingRoutes[page.route];
+  const matches = (attr, key, value) => {
+    const tags = findMeta(html, attr, key);
+    return tags.length === 1 && getAttribute(tags[0], "content") === value;
+  };
+  check(`${page.name}: Search and social copy match`,
+    getTitle(html)[0] === title && matches("name", "description", description) &&
+    matches("property", "og:title", title) && matches("property", "og:description", description) &&
+    matches("name", "twitter:title", title) && matches("name", "twitter:description", description));
+
+  const missing = new Set();
+  for (const tag of getTags(html, "a")) {
+    const url = new URL(getAttribute(tag, "href"), canonicalUrl(page.route));
+    if (url.origin !== SITE_ORIGIN || !url.pathname.startsWith("/blog/") || url.pathname === "/blog/") continue;
+    const article = await readDistFile(path.join(url.pathname.slice(1), "index.html"));
+    if (!article || !/<h1\b/i.test(article)) missing.add(url.pathname);
+  }
+  check(`${page.name}: Article links have generated destinations`, !missing.size, [...missing].join(", "));
 }
 
 // --------------------------------------------------
@@ -521,6 +541,19 @@ if (homepage) {
       true
     );
 
+    const service = schemas.find((item) => item["@type"] === "Service");
+    const area = service?.areaServed;
+    check("Service: identity and canonical URL",
+      service?.["@context"] === "https://schema.org" &&
+      service.name === "Digital Screen Advertising in Vijayawada" &&
+      service.serviceType === "Indoor digital screen advertising" && service.url === canonicalUrl("/"));
+    check("Service: provider resolves to Adsrow", schemas.some((item) =>
+      item["@type"] === "Organization" && item["@id"] === SITE_ORIGIN + "/#organization" &&
+      item["@id"] === service?.provider?.["@id"]));
+    check("Service: Vijayawada, Andhra Pradesh",
+      area?.["@type"] === "City" && area.name === "Vijayawada" &&
+      area.containedInPlace?.["@type"] === "State" && area.containedInPlace.name === "Andhra Pradesh");
+
     check(
       "Structured data: Organization schema exists",
       schemas.some((schema) => schema["@type"] === "Organization")
@@ -540,6 +573,8 @@ if (homepage) {
 const blogHtml = await readDistFile("blog/index.html");
 
 if (blogHtml) {
+  check("Blog: Pending cards are not links", ![...blogHtml.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)]
+    .some(([, body]) => body.includes("Publication pending")));
   const blogTitles = getTitle(blogHtml);
 
   const expectedBlogTitle =
