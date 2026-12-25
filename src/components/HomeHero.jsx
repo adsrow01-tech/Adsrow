@@ -5,11 +5,12 @@ import "../styles/home-hero.css";
 import LiveAdScreens from "./LiveAdScreen";
 
 export default function HomeHero() {
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(preference.matches);
+    update();
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);

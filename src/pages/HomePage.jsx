@@ -36,14 +36,11 @@ function formatStatistic(value, index) {
 }
 
 function HomePage() {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const proofGridRef = useRef(null);
   const statisticsStartedRef = useRef(prefersReducedMotion);
-  const [statisticValues, setStatisticValues] = useState(() =>
-    prefersReducedMotion ? statisticsTargets : [0, 0, 0]
-  );
+  // Static visitors see the final figures. Start the existing count-up after hydration.
+  const [statisticValues, setStatisticValues] = useState(statisticsTargets);
   const problemSectionRef = useRef(null);
   const networkSectionRef = useRef(null);
   const benefitsSectionRef = useRef(null);
@@ -52,6 +49,7 @@ function HomePage() {
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updatePreference = () => setPrefersReducedMotion(preference.matches);
+    updatePreference();
     preference.addEventListener("change", updatePreference);
     return () => preference.removeEventListener("change", updatePreference);
   }, []);
@@ -70,6 +68,8 @@ function HomePage() {
       return undefined;
     }
 
+    grid.classList.add("is-motion");
+    setStatisticValues([0, 0, 0]);
     let animationFrame = null;
     const startCountUp = () => {
       if (statisticsStartedRef.current) return;
@@ -103,6 +103,7 @@ function HomePage() {
     observer.observe(grid);
     return () => {
       observer.disconnect();
+      grid.classList.remove("is-motion");
       if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     };
   }, [prefersReducedMotion]);
@@ -204,7 +205,7 @@ function HomePage() {
       </section>
 
       <section className="intro-strip home-proof-strip home-stats-strip">
-        <div ref={proofGridRef} className={`container stats-grid home-proof-grid ${prefersReducedMotion ? "is-reduced" : "is-motion"}`}>
+        <div ref={proofGridRef} className={`container stats-grid home-proof-grid ${prefersReducedMotion ? "is-reduced" : ""}`}>
           <article className="stat-item home-card-interactive" tabIndex={0}><strong>{formatStatistic(statisticValues[0], 0)}</strong><span>daily audience</span></article>
           <article className="stat-item home-card-interactive" tabIndex={0}><strong>{formatStatistic(statisticValues[1], 1)}</strong><span>monthly reach</span></article>
           <article className="stat-item home-card-interactive" tabIndex={0}><strong>{formatStatistic(statisticValues[2], 2)}</strong><span>monthly ad views</span></article>

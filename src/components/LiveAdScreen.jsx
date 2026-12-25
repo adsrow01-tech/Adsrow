@@ -55,7 +55,7 @@ function QrCanvas({ seed, size = 84 }) {
 
 function LiveAdScreen({ screen, reducedMotion, className = "" }) {
   const [index, setIndex] = useState(screen.start);
-  const [clock, setClock] = useState(() => new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
+  const [clock, setClock] = useState("");
   const ad = ADSROW_ADS[index];
 
   useEffect(() => {
@@ -65,7 +65,9 @@ function LiveAdScreen({ screen, reducedMotion, className = "" }) {
   }, [reducedMotion, screen.duration]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setClock(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })), 30000);
+    const updateClock = () => setClock(new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
+    updateClock();
+    const timer = window.setInterval(updateClock, 30000);
     return () => window.clearInterval(timer);
   }, []);
 

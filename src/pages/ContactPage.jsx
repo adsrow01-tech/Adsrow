@@ -290,13 +290,16 @@ function ContactPanel() {
 function ContactPage() {
   const location = useLocation();
   const tabRefs = useRef([]);
-  const [activeTab, setActiveTab] = useState(() => requestedTab(location.search));
-  const rawScreens = new URLSearchParams(location.search).get("screens");
+  const [activeTab, setActiveTab] = useState("advertiser");
+  const [rawScreens, setRawScreens] = useState(null);
   const validScreens = ["2", "4", "6", "8", "10"].includes(rawScreens);
   const requestedScreens = validScreens ? rawScreens : "";
   const requestedDailyPrice = validScreens ? String(campaignScreenPricing[rawScreens]) : "";
 
-  useEffect(() => setActiveTab(requestedTab(location.search)), [location.search]);
+  useEffect(() => {
+    setActiveTab(requestedTab(location.search));
+    setRawScreens(new URLSearchParams(location.search).get("screens"));
+  }, [location.search]);
 
   function handleTabKeyDown(event, index) {
     let nextIndex = index;

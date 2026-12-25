@@ -27,7 +27,10 @@ function AdCopy({ ad }) {
 function AdScreen({ slide, prefersReducedMotion, onPreviousExit }) {
   const { index, previousIndex, sequence } = slide;
   const ad = reasons[index];
-  const clock = new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const [clock, setClock] = useState("");
+  useEffect(() => {
+    setClock(new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }));
+  }, [sequence]);
 
   return (
     <div className="reasons-device" aria-label={`Adsrow advertising screen showing ${ad.t}`}>

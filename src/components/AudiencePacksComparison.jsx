@@ -309,12 +309,8 @@ function CityPackCard({ months, discount, highlighted, cardRef }) {
 export default function AudiencePacksComparison() {
   const location = useLocation();
   const navigate = useNavigate();
-  const initialParams = new URLSearchParams(location.search);
-  const initialTerm = Number(initialParams.get("term"));
-  const [months, setMonths] = useState(() => packageCommitments.some((term) => term.months === initialTerm) ? initialTerm : 1);
-  const [selectedBusiness, setSelectedBusiness] = useState(() =>
-    packageAudienceFilters.find((fit) => fit.slug === initialParams.get("for")) ?? null
-  );
+  const [months, setMonths] = useState(1);
+  const [selectedBusiness, setSelectedBusiness] = useState(null);
   const cardRefs = useRef({});
   const discount = packageCommitments.find((term) => term.months === months)?.discount ?? 0;
 
@@ -367,7 +363,7 @@ export default function AudiencePacksComparison() {
     : null;
 
   return (
-    <main className="package-page">
+    <div className="package-page">
       <section className="arap" id="packages" aria-labelledby="arap-title">
       <div className="arap-wrap">
         <div className="arap-head">
@@ -457,6 +453,6 @@ export default function AudiencePacksComparison() {
       <PackageFinalCta />
       <BookingSteps />
       <PackageFaqs />
-    </main>
+    </div>
   );
 }

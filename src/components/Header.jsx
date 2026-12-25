@@ -7,7 +7,7 @@ import BrandWordmark from "./BrandWordmark";
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [isCompact, setIsCompact] = useState(() => window.scrollY > 28);
+  const [isCompact, setIsCompact] = useState(false);
   const brandRef = useRef(null);
   const menuToggleRef = useRef(null);
   const mobileDrawerCloseRef = useRef(null);
@@ -75,7 +75,7 @@ function Header() {
     { name: "FAQs", path: "/faqs" },
   ];
 
-  const moreActive = moreLinks.some((link) => pathname === link.path);
+  const moreActive = moreLinks.some((link) => pathname.replace(/\/$/, "") === link.path);
 
   function toggleMore() {
     setMoreOpen((open) => !open);
