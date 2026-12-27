@@ -1,3 +1,4 @@
+import { starterDailyRate } from "../lib/pricing.mjs";
 import { useEffect, useRef, useState } from "react";
 import "../styles/live-ad-screen.css";
 
@@ -6,7 +7,7 @@ export const ADSROW_ADS = [
   { k: "RESTAURANT · NEAR YOU", h: "Breakfast combo ₹60", s: "7–10 AM, dine-in or delivery.", q: "Scan to order on WhatsApp", bg: "linear-gradient(165deg,#FF9A4D,#F2552C 60%,#C93A1E)", v: "Lift lobby · Patamata", slot: 0 },
   { k: "REAL ESTATE", h: "2 & 3 BHK, ready to move", s: "30+ amenities. Book a site visit.", q: "Scan to book a visit", bg: "linear-gradient(165deg,#2C74E8,#0B3D91 65%,#082F70)", v: "Lift lobby · Benz Circle", slot: 1 },
   { k: "CLINIC", h: "Free dental check-up", s: "This Sunday, 10 AM to 2 PM.", q: "Scan to reserve a slot", bg: "linear-gradient(165deg,#22D3A6,#0FB98A 55%,#0B7F62)", v: "Gym reception · Labbipet", slot: 2 },
-  { k: "YOUR AD HERE", h: "Your business, seen daily", s: "This slot could be yours from ₹99 a day.", q: "Scan to book this slot", bg: "linear-gradient(165deg,#2A3157,#12152B 70%)", v: "Café counter · Governorpet", slot: 3, you: true },
+  { k: "YOUR AD HERE", h: "Your business, seen daily", s: `This slot could be yours from ₹${starterDailyRate} a day.`, q: "Scan to book this slot", bg: "linear-gradient(165deg,#2A3157,#12152B 70%)", v: "Café counter · Governorpet", slot: 3, you: true },
   { k: "SUPERMARKET", h: "Weekend veggie sale, 15% off", s: "Fresh produce, Saturday and Sunday.", q: "Scan for the offer", bg: "linear-gradient(165deg,#3FBF6F,#1E9E50 60%,#137A3B)", v: "Billing queue · Gunadala", slot: 6 },
   { k: "FITNESS", h: "Join this month, save 20%", s: "Personal training slots open.", q: "Scan to claim the offer", bg: "linear-gradient(165deg,#8F7BFF,#5B44E0 60%,#3F2BB5)", v: "Gym floor · Patamata", slot: 4 },
   { k: "COACHING", h: "Admissions open", s: "Classes 8 to 12. Free demo class.", q: "Scan to book a demo", bg: "linear-gradient(165deg,#FFC93D,#F5A700 55%,#D98E00)", v: "Lift lobby · Gunadala", slot: 5 },

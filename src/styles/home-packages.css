@@ -1,6 +1,6 @@
 /* Home page — Campaign Packages teaser.
    Layout (per brief): eyebrow top-left, heading + supporting copy left,
-   "See all packages & pricing" CTA right, ₹99 advertisers banner, four
+   "See all packages & pricing" CTA right, advertisers banner, four
    package tiles in a row, audience chips below.
 
    The four tiles reuse the shared .ads-card design system straight from
@@ -33,7 +33,7 @@
 .hpk-all { display: inline-flex; align-items: center; gap: 9px; min-height: 54px; padding: 15px 22px; border-radius: 8px; background: var(--blue); color: #fff; box-shadow: 0 14px 30px -12px rgb(11 61 145 / 60%); font-size: 15.5px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: background-color .15s ease, box-shadow .15s ease; }
 .hpk-all:hover { background: var(--blue-dark); box-shadow: 0 16px 34px -12px rgb(11 61 145 / 65%); }
 
-/* ₹99 first-campaign promoter strip. */
+/* first-campaign promoter strip. */
 .hpk-try { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 14px 20px; border-radius: 14px; background: linear-gradient(135deg, var(--mint), var(--teal)); color: var(--ink); font-weight: var(--weight-card-headings); text-decoration: none; }
 .hpk-try span { font-size: var(--p-lg); }
 .hpk-try small { margin-right: 10px; padding: 4px 8px; border-radius: 5px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }

@@ -1,3 +1,4 @@
+import { starterDailyRate } from "./pricing.mjs";
 import { canonicalUrl } from "./canonicalUrl.mjs";
 
 export const marketingRoutes = {
@@ -18,7 +19,7 @@ export const marketingRoutes = {
   ],
   "/packages": [
     "Digital Advertising Packages and Prices | Adsrow",
-    "Compare digital screen advertising packages in Vijayawada by audience, campaign length and price. See the ₹99-a-day starter offer for new advertisers.",
+    `Compare digital screen advertising packages in Vijayawada by audience, campaign length and price. See the ₹${starterDailyRate}-a-day starter offer for new advertisers.`,
     "index, follow",
   ],
   "/how-it-works": [

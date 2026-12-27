@@ -45,7 +45,7 @@
 .arap-term button[aria-pressed="true"] { background: var(--blue); color: #fff; }
 .arap-term button[aria-pressed="true"] em { background: rgb(127 231 214 / 25%); color: var(--mint); }
 
-/* ₹99 first-campaign banner — mint/cyan, homepage card shape. */
+/* first-campaign banner — mint/cyan, homepage card shape. */
 .arap-try { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; margin-bottom: 22px; padding: 24px 28px; border-radius: 18px; background: linear-gradient(135deg, var(--mint), var(--teal)); }
 .arap-try .tag { padding: 5px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; white-space: nowrap; }
 .arap-try h2 { margin: 0; font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.5px; }
