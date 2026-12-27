@@ -1,3 +1,4 @@
+import { starterDailyRate } from "../lib/pricing.mjs";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -87,7 +88,7 @@ function HomeStickyCta() {
     <>
       {isHomePage && !hidden && <div className="home-sticky-cta-clearance" aria-hidden="true" />}
       <nav className="home-sticky-cta" aria-label="Quick contact actions" hidden={hidden}>
-        <Link className="home-sticky-cta-link home-sticky-cta-contact" to="/contact">Start for ₹99/day</Link>
+        <Link className="home-sticky-cta-link home-sticky-cta-contact" to="/contact">Start for ₹{starterDailyRate}/day</Link>
         <a className="home-sticky-cta-link home-sticky-cta-whatsapp" href="https://wa.me/918374441348" target="_blank" rel="noreferrer">WhatsApp Us</a>
       </nav>
     </>

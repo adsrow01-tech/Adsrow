@@ -1,3 +1,4 @@
+import { starterDailyRate } from "../lib/pricing.mjs";
 import { Link } from "react-router-dom";
 import { ArrowRight, Building2, Dumbbell, Globe2, Utensils } from "lucide-react";
 import { audiencePacks, cityPack, packageAudienceFilters } from "../lib/packageData";
@@ -30,7 +31,7 @@ export default function CampaignPackagesComparison() {
         </div>
 
         <Link className="hpk-try" to="/packages#try-it">
-          <span><small>New advertisers</small>Try your first campaign for <b>₹99 a day</b></span>
+          <span><small>New advertisers</small>Try your first campaign for <b>₹{starterDailyRate} a day</b></span>
           <span>See Try It <ArrowRight size={16} aria-hidden="true" /></span>
         </Link>
 

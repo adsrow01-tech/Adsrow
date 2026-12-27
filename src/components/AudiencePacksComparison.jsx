@@ -171,7 +171,7 @@ const stepAccents = [1, 4, 3];
 
 const packageFaqs = [
   { question: "Is the price per day or per month?", answer: "Prices are shown per day so they're easy to compare, and billed monthly in advance. GST is extra." },
-  { question: "Who can use the ₹99 Try It plan?", answer: "Try It is for your first campaign only: 30 days on the two locations nearest your business. After that, move to any pack." },
+  { question: `Who can use the ₹${campaignScreenPricing[2]} Try It plan?`, answer: "Try It is for your first campaign only: 30 days on the two locations nearest your business. After that, move to any pack." },
   { question: "How do the 3- and 6-month savings work?", answer: "Commit for 3 months and save 10%, or 6 months and save 15%. You still pay month by month." },
   { question: "Can I change my ad during the campaign?", answer: "Yes. We update ads remotely, usually the same day, at no extra cost." },
   { question: "Will my competitor appear on the same screens?", answer: "Add a category lock and no direct competitor will run on your screens during your campaign." },
@@ -403,7 +403,7 @@ export default function AudiencePacksComparison() {
         <div className="arap-try" id="try-it">
           <span className="tag">New advertisers</span>
           <div>
-            <h2>Try It: your first campaign for ₹99 a day</h2>
+            <h2>Try It: your first campaign for ₹{tryItDailyPrice} a day</h2>
             <p>About {tryItAudience.replace("~", "")} people a day at the two locations nearest your business. First campaign only, 30 days.</p>
           </div>
           <div className="pr">

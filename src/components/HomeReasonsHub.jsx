@@ -1,3 +1,4 @@
+import { starterDailyRate } from "../lib/pricing.mjs";
 import { useEffect, useState } from "react";
 import "../styles/home-reasons-hub.css";
 
@@ -8,7 +9,7 @@ const reasons = [
   { icon: '<path d="M4 5h16v11H8l-4 4z"/>', k: "02 · ONE BOOKING", t: "One booking", d: "One WhatsApp chat books every screen. We handle the rest.", h: "One chat. Every screen.", s: "Book on WhatsApp and we schedule every venue for you.", foot: "Book in 2 minutes", bg: "linear-gradient(165deg,#22D3A6,#0FB98A 55%,#0B7F62)", venue: "Gym floor · Labbipet" },
   { icon: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/>', k: "03 · CHANGE ANYTIME", t: "Change anytime", d: "New offer or price? We update your ad remotely. No reprinting.", h: "New price? Live today.", s: "We update your ad remotely. No reprinting, no remounting.", foot: "Updated remotely", bg: "linear-gradient(165deg,#FF9A4D,#F2552C 60%,#C93A1E)", venue: "Café counter · Benz Circle" },
   { icon: '<path d="M4 19V5M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>', k: "04 · REAL PROOF", t: "Real proof", d: "Play reports by screen and date, plus QR scans to count enquiries.", h: "Every play, counted.", s: "Play reports by screen and date, plus QR scans for enquiries.", foot: "Proof of play", bg: "linear-gradient(165deg,#2A3157,#12152B 70%)", venue: "Lift lobby · Gunadala" },
-  { icon: '<path d="M4 20V10l5-4 5 4v10"/><path d="M14 20v-6h6v6"/><path d="M2 20h20"/>', k: "05 · START SMALL, GROW", t: "Start small, grow", d: "Begin with one lobby. Add areas as the results come in.", h: "One lobby to the whole city.", s: "Begin with one lobby. Add areas as the results come in.", foot: "From ₹99 a day", bg: "linear-gradient(165deg,#8F7BFF,#5B44E0 60%,#3F2BB5)", venue: "Lift lobby · Moghalrajpuram" },
+  { icon: '<path d="M4 20V10l5-4 5 4v10"/><path d="M14 20v-6h6v6"/><path d="M2 20h20"/>', k: "05 · START SMALL, GROW", t: "Start small, grow", d: "Begin with one lobby. Add areas as the results come in.", h: "One lobby to the whole city.", s: "Begin with one lobby. Add areas as the results come in.", foot: `From ₹${starterDailyRate} a day`, bg: "linear-gradient(165deg,#8F7BFF,#5B44E0 60%,#3F2BB5)", venue: "Lift lobby · Moghalrajpuram" },
   { icon: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', k: "06 · FULL ATTENTION", t: "Full attention", d: "Eye-level screens where people wait. Nothing to scroll or skip.", h: "No scroll. No skip.", s: "Eye-level screens where people wait. Your ad plays in full.", foot: "10 seconds, full screen", bg: "linear-gradient(165deg,#FFC93D,#F5A700 55%,#D98E00)", venue: "Gym reception · Governorpet" },
 ];
 

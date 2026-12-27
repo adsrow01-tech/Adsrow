@@ -91,13 +91,7 @@ export const includedServices = [
   },
 ];
 
-export const campaignScreenPricing = {
-  2: 99,
-  4: 198,
-  6: 297,
-  8: 396,
-  10: 449,
-};
+export { campaignScreenPricing } from "./pricing.mjs";
 
 export const campaignAddOns = [
   {
