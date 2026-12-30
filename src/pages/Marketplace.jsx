@@ -31,8 +31,6 @@ import {
 } from "../lib/market.mjs";
 import { canonicalUrl } from "../lib/canonicalUrl.mjs";
 import CampaignEnquiry from "../components/CampaignEnquiry";
-import PropertyViewerCount from "../components/PropertyViewerCount";
-import { eligibleViewerPropertyIds } from "../lib/viewerEligibility";
 import { live } from "../lib/marketApi";
 import { applyMetadata } from "../lib/routeHead.mjs";
 import NotFoundPage from "./NotFoundPage";
@@ -99,14 +97,14 @@ function Facts({ p, days }) {
   );
 }
 
-function Cards({ list, days, origin, title, viewerEligibleIds }) {
+function Cards({ list, days, origin, title, listing = false }) {
   const location = useLocation();
   const Heading = title ? "h3" : "h2";
   if (!list.length) return null;
   return (
     <section>
       {title && <h2>{title}</h2>}
-      <div className="market-grid">
+      <div className={`market-grid${listing ? " property-listing-grid" : ""}`}>
         {list.map((p, i) => {
           const km = distance(p, origin);
           const destination = {
@@ -120,7 +118,13 @@ function Cards({ list, days, origin, title, viewerEligibleIds }) {
           };
           return (
             <article key={p.id} className="market-panel property-card">
-              <Photo p={p} eager={!title && i < 3} />
+              {listing ? (
+                <Link className="property-card-image-link" {...destination}>
+                  <Photo p={p} eager={!title && i < 3} />
+                </Link>
+              ) : (
+                <Photo p={p} eager={!title && i < 3} />
+              )}
               <div className="card-body">
                 <span className="market-type">{p.category}</span>
                 <Heading>
@@ -131,11 +135,6 @@ function Cards({ list, days, origin, title, viewerEligibleIds }) {
                   {p.locality}
                   {Number.isFinite(km) && " · " + km.toFixed(1) + " km"}
                 </div>
-                <PropertyViewerCount
-                  propertyId={p.id}
-                  eligible={viewerEligibleIds?.has(p.id)}
-                  isLowest={viewerEligibleIds?.lowestId === p.id}
-                />
                 <Facts days={days} p={p} />
                 <div className="market-row purchase">
                   <div>
@@ -144,9 +143,11 @@ function Cards({ list, days, origin, title, viewerEligibleIds }) {
                   </div>
                 </div>
                 <div className="market-row card-actions">
-                  <Link className="button button-outline" {...destination}>
-                    View Property
-                  </Link>
+                  {!listing && (
+                    <Link className="button button-outline" {...destination}>
+                      View Property
+                    </Link>
+                  )}
                   <Add p={p} days={days} />
                 </div>
               </div>
@@ -197,14 +198,6 @@ function Listing() {
   } = Object.fromEntries(params);
   const days = params.get("days") === "30" ? 30 : 15;
   const list = discover({ q, area, category, sort, days, origin }, properties);
-  const viewerEligibleIds = eligibleViewerPropertyIds(properties, days);
-  const activeProperties = properties.filter((property) => property.isActive !== false);
-  const lowestPrice = activeProperties.length
-    ? Math.min(...activeProperties.map((property) => getPropertyPrice(property, days)))
-    : null;
-  viewerEligibleIds.lowestId = activeProperties.find(
-    (property) => getPropertyPrice(property, days) === lowestPrice,
-  )?.id;
   function update(key, value) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -321,7 +314,7 @@ function Listing() {
         </button>
       </div>
       {list.length ? (
-        <Cards list={list} days={days} origin={origin} viewerEligibleIds={viewerEligibleIds} />
+        <Cards list={list} days={days} origin={origin} listing />
       ) : (
         <p>No matching properties. Try another name or locality.</p>
       )}
@@ -437,14 +430,6 @@ function Detail({ p }) {
   const client = useClientRender();
   const [picked, select] = useState(null);
   const days = picked ?? (client && state?.days === 30 ? 30 : 15);
-  const viewerEligibleIds = eligibleViewerPropertyIds(properties, days);
-  const activeProperties = properties.filter((property) => property.isActive !== false);
-  const lowestPrice = activeProperties.length
-    ? Math.min(...activeProperties.map((property) => getPropertyPrice(property, days)))
-    : null;
-  viewerEligibleIds.lowestId = activeProperties.find(
-    (property) => getPropertyPrice(property, days) === lowestPrice,
-  )?.id;
   const [history, setHistory, ready] = useStored("adsrow.recent.v1", []);
   const recent = Array.isArray(history)
     ? history.filter((id) => id !== p.id)
@@ -476,12 +461,6 @@ function Detail({ p }) {
             <MapPin size={18} />
             {p.locality}, {p.city || "Vijayawada"}
           </div>
-          <PropertyViewerCount
-            propertyId={p.id}
-            eligible={viewerEligibleIds.has(p.id)}
-            isLowest={viewerEligibleIds.lowestId === p.id}
-            track
-          />
         </div>
         <div className="market-buy">
           <nav aria-label="Breadcrumb">
@@ -560,7 +539,7 @@ function Detail({ p }) {
           </Link>
         </div>
       </div>
-      <Cards title="Similar properties" list={similar} days={days} viewerEligibleIds={viewerEligibleIds} />
+      <Cards title="Similar properties" list={similar} days={days} />
       <Cards
         title="Recently viewed"
         list={recent
@@ -568,7 +547,6 @@ function Detail({ p }) {
           .filter(Boolean)
           .slice(0, 3)}
         days={days}
-        viewerEligibleIds={viewerEligibleIds}
       />
       <div className="market-dock">
         <div>
