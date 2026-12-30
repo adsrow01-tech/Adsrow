@@ -26,67 +26,112 @@ jobs:
     name: Build and smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - run: npm ci
+
       - name: Validate production Supabase build configuration
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_MARKET_DATABASE: ${{ secrets.VITE_MARKET_DATABASE }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$VITE_SUPABASE_URL" || { echo 'Missing required GitHub repository secret: VITE_SUPABASE_URL'; exit 1; }
-          test -n "$VITE_SUPABASE_ANON_KEY" || { echo 'Missing required GitHub repository secret: VITE_SUPABASE_ANON_KEY'; exit 1; }
+
+          test -n "$VITE_SUPABASE_URL" || {
+            echo 'Missing required GitHub repository secret: VITE_SUPABASE_URL'
+            exit 1
+          }
+
+          test -n "$VITE_SUPABASE_ANON_KEY" || {
+            echo 'Missing required GitHub repository secret: VITE_SUPABASE_ANON_KEY'
+            exit 1
+          }
+
+          test "$VITE_MARKET_DATABASE" = "true" || {
+            echo 'VITE_MARKET_DATABASE must be set to true'
+            exit 1
+          }
+
+          echo 'Supabase and marketplace configuration validated successfully.'
+
       - name: Build production app with Supabase configuration
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_MARKET_DATABASE: ${{ secrets.VITE_MARKET_DATABASE }}
         run: npm run build
+
       - name: Build pull request or non-production preview
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         run: npm run build
+
       - name: Verify production output
         shell: bash
         run: |
           set -euo pipefail
+
           test -s dist/index.html
           test -s dist/app.html
           test -s dist/404.html
           test -s dist/.htaccess
+
           for route in about network packages how-it-works why-adsrow faqs blog contact host-a-screen terms privacy refund-policy; do
             test -s "dist/$route/index.html"
           done
+
           test -n "$(find dist/assets -maxdepth 1 -type f -name '*.js' -print -quit)"
           test -n "$(find dist/assets -maxdepth 1 -type f -name '*.css' -print -quit)"
+
           test -s dist/favicon.ico
+
       - name: Preview Hostinger routing and smoke test
         shell: bash
         run: |
           set -euo pipefail
+
           node scripts/preview-hostinger.mjs --port 4173 > /tmp/hostinger-preview.log 2>&1 &
+
           preview_pid=$!
+
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+
           for attempt in {1..30}; do
-            if curl --silent --fail http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if curl --silent --fail http://127.0.0.1:4173/ -o /dev/null; then
+              break
+            fi
+
             sleep 1
           done
+
           curl --silent --show-error --fail http://127.0.0.1:4173/ -o /tmp/home.html
+
           grep -q 'Adsrow' /tmp/home.html
+
           for route in login signup forgot-password reset-password network about; do
             curl --silent --show-error --fail "http://127.0.0.1:4173/$route" -o /dev/null
           done
+
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/__ci_unknown_route__)" = 404
+
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/assets/missing-ci-asset.js)" = 404
+
           asset=$(find dist/assets -maxdepth 1 -type f -name '*.css' -printf '%f\n' -quit)
+
           test -n "$asset"
+
           curl --silent --show-error --fail "http://127.0.0.1:4173/assets/$asset" -o /dev/null
+
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -98,19 +143,24 @@ jobs:
   deploy:
     name: Deploy to Hostinger
     needs: build
+
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && inputs.deployment_target == 'main'))
+
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     environment:
       name: hostinger-production
+
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: adsrow-dist
           path: dist
+
       - name: Verify FTP configuration
         env:
           FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
@@ -120,12 +170,41 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           test -n "$FTP_SERVER" && test -n "$FTP_USERNAME" && test -n "$FTP_PASSWORD"
-          test -n "$FTP_DIRECTORY" || { echo 'Set HOSTINGER_FTP_DIRECTORY to the manually verified FTP-root-relative website directory.'; exit 1; }
-          case "$FTP_DIRECTORY" in /*) echo 'FTP directory must be relative to the FTP account root.'; exit 1;; esac
-          case "/$FTP_DIRECTORY" in */../*|*/./../*|*/..|*/.) echo 'FTP directory must not traverse above or ambiguously refer to the FTP root.'; exit 1;; esac
-          case "$FTP_DIRECTORY" in */) ;; *) echo 'FTP directory must end with /.'; exit 1;; esac
-          test -s dist/.htaccess && test -s dist/index.html && test -s dist/app.html
+
+          test -n "$FTP_DIRECTORY" || {
+            echo 'Set HOSTINGER_FTP_DIRECTORY to the manually verified FTP-root-relative website directory.'
+            exit 1
+          }
+
+          case "$FTP_DIRECTORY" in
+            /*)
+              echo 'FTP directory must be relative to the FTP account root.'
+              exit 1
+              ;;
+          esac
+
+          case "/$FTP_DIRECTORY" in
+            */../*|*/./../*|*/..|*/.)
+              echo 'FTP directory must not traverse above or ambiguously refer to the FTP root.'
+              exit 1
+              ;;
+          esac
+
+          case "$FTP_DIRECTORY" in
+            */)
+              ;;
+            *)
+              echo 'FTP directory must end with /.'
+              exit 1
+              ;;
+          esac
+
+          test -s dist/.htaccess
+          test -s dist/index.html
+          test -s dist/app.html
+
       - name: Deploy verified build
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
