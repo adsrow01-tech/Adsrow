@@ -16,4 +16,5 @@ const app = (
   </React.StrictMode>
 );
 
-(rootElement.hasChildNodes() ? hydrateRoot(rootElement, app) : createRoot(rootElement).render(app));
+// The shared static 404 has a synthetic pathname and different navigation state.
+(rootElement.hasChildNodes() && !rootElement.querySelector(".not-found-page") ? hydrateRoot(rootElement, app) : createRoot(rootElement).render(app));

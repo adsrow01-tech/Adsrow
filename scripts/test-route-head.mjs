@@ -82,7 +82,10 @@ try {
     await open(path);
     await go("/");
   }
-  for (const path of Object.keys(marketingRoutes).filter(path => path !== "/")) await go(path);
+  for (const path of Object.keys(marketingRoutes).filter(path => path !== "/")) {
+    if (path.startsWith("/properties/")) await go("/properties");
+    await go(path);
+  }
   await go("/");
   await go("/network");
   await go("/");
@@ -104,7 +107,7 @@ try {
   // Queue competing transitions in one task before lazy route effects settle.
   for (const last of ["/terms", "/about", "/"]) {
     await page.evaluate(last => {
-      for (const path of ["/network", "/privacy", "/packages", "/login", last])
+      for (const path of ["/network", "/privacy", "/properties", "/login", last])
         document.querySelector(`a[href="${path}"]`).click();
     }, last);
     await verify(last);

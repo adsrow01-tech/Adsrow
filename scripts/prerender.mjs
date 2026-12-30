@@ -95,7 +95,7 @@ const assets = await readdir(path.join(root, "assets"));
 const styledRoutes = new Map([
   ["/", "HomePage"],
   ["/network", "NetworkPage"],
-  ["/packages", "PackageComparisonPage"],
+  ...Object.keys(routes).filter(route => route.startsWith("/properties") || route === "/cart").map(route => [route, "Marketplace"]),
 ]);
 
 function routeStyles(route) {
@@ -203,6 +203,10 @@ try {
 
   // SPA fallback document.
   // The root remains empty because React createRoot() renders on the client.
+  // A static fallback for hosts without a configured HTTP redirect.
+  await mkdir(path.join(root, "packages"), {recursive:true});
+  await writeFile(path.join(root, "packages/index.html"),
+    '<!doctype html><title>Adsrow Properties</title><link rel="canonical" href="'+canonicalUrl("/properties")+'"><meta http-equiv="refresh" content="0;url=/properties/"><a href="/properties/">Explore Properties</a>');
   const appMetadata = createMetadata(accountMeta);
 
   const appDocument = replaceRoot(

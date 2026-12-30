@@ -22,3 +22,12 @@ ADSROW_*.md
 
 # Internal implementation checklist
 LEGAL_IMPLEMENTATION_CHECKLIST.md
+# Supabase
+supabase/migrations/
+supabase/.temp/
+supabase/.branches/
+# Internal testing scripts
+scripts/test-admin-browser.mjs
+scripts/test-market-browser.mjs
+scripts/test-market-db.mjs
+scripts/test-market.mjs

@@ -31,7 +31,7 @@ function Footer() {
         <div className="footer-column">
           <h3>Explore</h3>
           <Link to="/about">About Us</Link>
-          <Link to="/packages">Packages</Link>
+          <Link to="/properties">Properties</Link>
           <Link to="/network">Our Network</Link>
           <Link to="/faqs">FAQs</Link>
           <Link to="/terms">Terms of Service</Link>

@@ -8,10 +8,11 @@ const publicDir = path.resolve("public");
 const SITE_ORIGIN = "https://adsrow.com";
 
 const pages = [
+  ...Object.keys(marketingRoutes).filter(route => route.startsWith("/properties/")).map(route => ({name: route, route, file: route.slice(1)+"/index.html"})),
   { name: "Homepage", route: "/", file: "index.html" },
   { name: "About", route: "/about", file: "about/index.html" },
   { name: "Network", route: "/network", file: "network/index.html" },
-  { name: "Packages", route: "/packages", file: "packages/index.html" },
+  { name: "Properties", route: "/properties", file: "properties/index.html" },
   { name: "How It Works", route: "/how-it-works", file: "how-it-works/index.html" },
   { name: "Why Adsrow", route: "/why-adsrow", file: "why-adsrow/index.html" },
   { name: "FAQs", route: "/faqs", file: "faqs/index.html" },
@@ -26,7 +27,7 @@ const routeCopy = {
   "/": ["Your ad plays on screens in lift lobbies", "gyms, supermarkets", "Get My Free Plan"],
   "/about": ["Adsrow is a Vijayawada company"],
   "/network": ["Ask for the full venue list"],
-  "/packages": ["Every pack targets a different crowd"],
+  "/properties": ["SLV Amaravati 1"],
   "/how-it-works": ["You choose who and when"],
   "/why-adsrow": ["community-based alternative to roadside billboards"],
   "/faqs": ["Where are your screens?"],
@@ -54,7 +55,7 @@ function validatePublicBody(page, html) {
   const title = textContent(heading);
   verify("One meaningful H1", getTags(markup, "h1").length === 1 &&
     (title.match(/[a-z]{2,}/gi) ?? []).length >= 2 && !/^(loading|please wait|sign in|log in)/i.test(title));
-  verify("Route-specific copy", routeCopy[page.route].every((phrase) => copy.includes(phrase)));
+  verify("Route-specific copy", (routeCopy[page.route] ?? ["Campaign duration", "Advertising details"]).every((phrase) => copy.includes(phrase)));
 
   const nav = root.match(/<nav\b[^>]*\bid="primary-navigation"[^>]*>([\s\S]*?)<\/nav>/i)?.[1] ?? "";
   const paths = new Set();
@@ -62,7 +63,7 @@ function validatePublicBody(page, html) {
     const href = attrs.match(/\shref="(\/[^"]*)"/i)?.[1];
     if (href && textContent(label)) paths.add(href.replace(/\/$/, ""));
   }
-  verify("Crawlable public navigation", ["/network", "/packages", "/contact"].every((url) => paths.has(url)));
+  verify("Crawlable public navigation", ["/network", "/properties", "/contact"].every((url) => paths.has(url)));
   if (page.route === "/") {
     verify("Enquiry and WhatsApp links", /<a\b[^>]*\shref="\/contact\/?"/.test(main) && /<a\b[^>]*\shref="https:\/\/wa\.me\/\d+/.test(main));
   }

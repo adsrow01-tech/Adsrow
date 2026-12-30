@@ -1,14 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { BookOpen, Briefcase, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageSquare, MonitorSmartphone, RefreshCw, Search, Settings, ShieldAlert, UsersRound, X } from "lucide-react";
+import { Building2, CalendarDays, ChartColumn, Grid3X3, Inbox, Monitor, BookOpen, Briefcase, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageSquare, MonitorSmartphone, RefreshCw, Search, Settings, ShieldAlert, UsersRound, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { fetchAdminOverviewData, fetchAdminRequests, fetchAdminScreens, fetchAdminUsers, isCurrentUserAdmin, updateAdminRequestStatus } from "../lib/adminData";
 import AdminBlogManagement from "./AdminBlogManagement";
+import PropertyAdmin from "./PropertyAdmin";
+
+const inventorySections = [
+  { id: "properties", label: "Properties", icon: Building2 },
+  { id: "property-screens", label: "Screen Management", icon: Monitor },
+  { id: "slots", label: "Slot Management", icon: Grid3X3 },
+  { id: "enquiries", label: "Enquiries", icon: Inbox },
+  { id: "bookings", label: "Bookings", icon: CalendarDays },
+  { id: "analytics", label: "Analytics", icon: ChartColumn },
+];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ADMIN_SECTIONS = [
   { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+  ...inventorySections,
   { id: "contact", label: "Advertiser Enquiries", icon: MessageSquare },
   { id: "partner", label: "Venue Partner Requests", icon: Briefcase },
   { id: "support", label: "Creative Support", icon: LifeBuoy },
@@ -438,6 +449,7 @@ function AdminDashboard({ user }) {
   const menuToggleRef = useRef(null);
   const requested = searchParams.get("page");
   const section = ADMIN_SECTIONS.some((entry) => entry.id === requested) ? requested : "overview";
+  const inventorySection = inventorySections.find((item) => item.id === section);
   function openSection(id) {
     setSearchParams(id === "overview" ? {} : { page: id });
     setMenuOpen(false);
@@ -519,7 +531,8 @@ function AdminDashboard({ user }) {
         </div>
       </aside>
       <main className="admin-main">
-        {REQUEST_SECTIONS.includes(section) ? <AdminRequestsView key={section} requestType={section} userId={user.id} />
+        {inventorySection ? <PropertyAdmin key={section} title={inventorySection.label} section={section} Skeleton={AdminSkeleton} ErrorPanel={AdminError} />
+          : REQUEST_SECTIONS.includes(section) ? <AdminRequestsView key={section} requestType={section} userId={user.id} />
           : section === "screens" ? <AdminScreensView />
           : section === "users" ? <AdminUsersView />
           : section === "blog" ? <AdminBlogManagement user={user} />

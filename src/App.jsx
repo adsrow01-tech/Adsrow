@@ -11,7 +11,7 @@ import "./styles/non-home-mobile.css";
 
 const HomePage = lazyRoute(() => import("./pages/HomePage"));
 const AboutPage = lazyRoute(() => import("./pages/AboutPage"));
-const PackageComparisonPage = lazyRoute(() => import("./pages/PackageComparisonPage"));
+const Marketplace = lazyRoute(() => import("./pages/Marketplace"));
 const NetworkPage = lazyRoute(() => import("./pages/NetworkPage"));
 const HowItWorksPage = lazyRoute(() => import("./pages/HowItWorksPage"));
 const WhyAdsrowPage = lazyRoute(() => import("./pages/WhyAdsrowPage"));
@@ -72,7 +72,7 @@ function LegacyAdvertiseRedirect() {
 
 function LegacyPackagesRedirect() {
   const location = useLocation();
-  return <Navigate to={`/packages${location.search}${location.hash}`} replace />;
+  return <Navigate to={`/properties${location.search}${location.hash}`} replace />;
 }
 
 // Wait for session restoration only on account routes. Authorization stays
@@ -141,7 +141,8 @@ function AppRoutes() {
         </Route>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/packages" element={<PackageComparisonPage />} />
+        <Route path="/packages" element={<LegacyPackagesRedirect />} />
+        {["/properties", "/properties/:slug", "/cart"].map(path => <Route key={path} path={path} element={<Marketplace />} />)}
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
         <Route path="/package-comparison" element={<LegacyPackagesRedirect />} />
@@ -164,7 +165,7 @@ function AppRoutes() {
 }
 
 const lazyRoutes = [
-  HomePage, AboutPage, PackageComparisonPage, NetworkPage, HowItWorksPage,
+  HomePage, AboutPage, Marketplace, NetworkPage, HowItWorksPage,
   WhyAdsrowPage, FaqsPage, HostAScreenPage, ContactPage, LoginPage, SignupPage,
   ForgotPasswordPage, ResetPasswordPage, PrivacyPage, RefundPolicyPage, OAuthCallbackPage,
   TermsPage, DashboardPage, NotFoundPage, BlogArticlePage, BlogPage, AdminPage,

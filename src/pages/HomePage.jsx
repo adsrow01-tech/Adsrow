@@ -5,10 +5,8 @@ import HomeStickyCta from "../components/HomeStickyCta";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowRight, Monitor, MapPin, Users, Target, Palette, Building2, UtensilsCrossed, GraduationCap, Car, ShoppingBag, X, Check } from "lucide-react";
 import { FeatureCard, SectionHeading } from "../components/SiteComponents";
-import Adsrow99Banner from "../components/Adsrow99Banner";
 import CardDeckCarousel from "../components/CardDeckCarousel";
 import HomeHero from "../components/HomeHero";
-import CampaignPackagesComparison from "../components/CampaignPackagesComparison";
 import HomeReasonsHub from "../components/HomeReasonsHub";
 import "../styles/home-mobile-redesign.css";
 
@@ -212,9 +210,7 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="intro-strip home-proof-strip">
-        <Adsrow99Banner />
-      </section>
+
 
       <section ref={problemSectionRef} className="section home-problem-section">
         <div className="container home-problem-content">
@@ -291,7 +287,7 @@ function HomePage() {
         </div>
         <CardDeckCarousel />
 
-        <div className="container"><div className="center-link"><Link className="text-link" to="/network">See the full network: venues, areas and screen photos <ArrowRight size={16} /></Link></div></div>
+        <div className="container"><div className="center-link network-actions"><Link className="text-link" to="/network">See the full network <ArrowRight size={16} /></Link> <Link className="button" to="/properties">Explore Properties <ArrowRight size={16} /></Link></div></div>
       </section>
 
       {/*
@@ -456,7 +452,6 @@ function HomePage() {
         </div>
       </section>
 
-      <CampaignPackagesComparison />
       <HomeFaqSection />
 
       <section className="host-banner">

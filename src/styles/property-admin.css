@@ -1,0 +1,346 @@
+﻿@media (min-width: 961px) {
+  .admin-shell .admin-sidebar {
+    overflow-y: auto;
+  }
+}
+.pm {
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.pm fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.pm .admin-panel,
+.pm .admin-tablewrap,
+.pm .pm-tools {
+  margin-bottom: 16px;
+}
+.pm :is(input, select, textarea, button) {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 9px 11px;
+  min-height: 40px;
+  border-radius: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.pm label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+  min-width: 0;
+  max-width: 100%;
+}
+.pm label :is(input, textarea, select) {
+  width: 100%;
+  font-weight: 500;
+  text-transform: none;
+}
+.pm label textarea {
+  min-height: 82px;
+}
+.pm button,
+.pm summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 700;
+}
+.pm button.primary {
+  background: var(--blue);
+  color: white;
+}
+.pm button:hover,
+.pm button:focus-visible {
+  border-color: var(--sky);
+}
+.pm button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pm a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.pm .pm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pm .pm-tools .pm-tools,
+.pm td .pm-tools {
+  margin: 0;
+}
+.pm .admin-table {
+  font-size: 13px;
+}
+.pm .admin-tablewrap {
+  overflow: auto;
+  max-width: 100%;
+}
+.pm td .pm-tools {
+  flex-wrap: nowrap;
+}
+.pm .pm-name,
+.pm-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pm-name img,
+.pm-thumb {
+  width: 64px;
+  height: 48px;
+  object-fit: contain;
+  background: var(--soft);
+  border-radius: 6px;
+}
+.pm-preview img {
+  width: 40%;
+  border-radius: 12px;
+}
+.pm-form,
+.pm-kpis,
+.pm-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.pm-form .wide {
+  grid-column: 1/-1;
+}
+.pm-screen {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.pm-drop {
+  display: block;
+  border: 2px dashed var(--line);
+  padding: 18px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+.pm .pm-save {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: white;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.pm-success,
+.pm [role="alert"] {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--pale);
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.pm [role="alert"] {
+  background: #fff1f1;
+  color: #912121;
+}
+.pm-roster {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 392px), 1fr));
+  align-items: start;
+}
+.pm-roster .admin-panel {
+  min-width: 0;
+  margin: 0;
+}
+.pm-slots,
+.pm-calendar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.pm-slots button {
+  font-size: 12px;
+  padding: 8px 2px;
+  background: var(--soft);
+}
+.pm-slots b {
+  display: block;
+  font-size: 16px;
+}
+.pm-slots [data-state="Available"] {
+  background: var(--mint);
+}
+.pm-slots [data-state="Booked"] {
+  background: var(--blue);
+  color: white;
+}
+.pm-slots [data-state="Upcoming"] {
+  background: var(--pale);
+}
+.pm-slots :is([data-state="Blocked"], [data-state="Maintenance"]) {
+  background: var(--muted);
+  color: white;
+}
+.pm-calendar {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 14px;
+}
+.pm-calendar > div {
+  min-height: 70px;
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.pm-calendar button {
+  font-size: 12px;
+  padding: 2px;
+}
+.pm-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.pm-kpis .admin-panel {
+  margin: 0;
+  font-size: 13px;
+}
+.pm-kpis strong {
+  display: block;
+  font-size: 21px;
+}
+.pm-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.pm progress {
+  accent-color: var(--blue);
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .pm .admin-panel {
+    padding: 13px;
+  }
+  .pm-slots,
+  .pm-calendar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pm .pm-tools label {
+    flex: 1 1 120px;
+  }
+  .pm .pm-tools button {
+    min-height: 44px;
+  }
+  .pm-preview {
+    flex-direction: column;
+  }
+  .pm-preview img {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .pm-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 601px) {
+  .admin-shell .admin-menu-toggle {
+    display: none;
+  }
+}
+.pm .admin-table {
+  overflow-wrap: normal;
+  min-width: 900px;
+}
+.pm .admin-table th,
+.pm td button,
+.pm td select {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pm td select {
+  max-width: 112px;
+}
+.pm .pm-name {
+  min-width: 200px;
+}
+.pm td .pm-tools {
+  min-width: 166px;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .pm .admin-tablewrap {
+    background: none;
+    box-shadow: none;
+    border: none;
+  }
+  .pm .admin-table {
+    display: block;
+    min-width: 0;
+  }
+  .pm .admin-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .pm .admin-table tbody {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 303px), 1fr));
+  }
+  .pm .admin-table tr {
+    display: block;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .pm .admin-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .pm .admin-table td:before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .pm .admin-table td:first-child {
+    font-weight: 700;
+    text-align: left;
+  }
+  .pm .admin-table td:first-child:before,
+  .pm .admin-table td:last-child:before {
+    display: none;
+  }
+  .pm .admin-table td:last-child {
+    border-bottom: none;
+    justify-content: end;
+  }
+  .pm .admin-table td:last-child .pm-tools {
+    justify-content: end;
+  }
+}
