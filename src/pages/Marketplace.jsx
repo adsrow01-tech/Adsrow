@@ -31,6 +31,8 @@ import {
 } from "../lib/market.mjs";
 import { canonicalUrl } from "../lib/canonicalUrl.mjs";
 import CampaignEnquiry from "../components/CampaignEnquiry";
+import PropertyViewerCount from "../components/PropertyViewerCount";
+import { eligibleViewerPropertyIds } from "../lib/viewerEligibility";
 import { live } from "../lib/marketApi";
 import { applyMetadata } from "../lib/routeHead.mjs";
 import NotFoundPage from "./NotFoundPage";
@@ -97,7 +99,7 @@ function Facts({ p, days }) {
   );
 }
 
-function Cards({ list, days, origin, title }) {
+function Cards({ list, days, origin, title, viewerEligibleIds }) {
   const location = useLocation();
   const Heading = title ? "h3" : "h2";
   if (!list.length) return null;
@@ -129,6 +131,11 @@ function Cards({ list, days, origin, title }) {
                   {p.locality}
                   {Number.isFinite(km) && " · " + km.toFixed(1) + " km"}
                 </div>
+                <PropertyViewerCount
+                  propertyId={p.id}
+                  eligible={viewerEligibleIds?.has(p.id)}
+                  isLowest={viewerEligibleIds?.lowestId === p.id}
+                />
                 <Facts days={days} p={p} />
                 <div className="market-row purchase">
                   <div>
@@ -190,6 +197,14 @@ function Listing() {
   } = Object.fromEntries(params);
   const days = params.get("days") === "30" ? 30 : 15;
   const list = discover({ q, area, category, sort, days, origin }, properties);
+  const viewerEligibleIds = eligibleViewerPropertyIds(properties, days);
+  const activeProperties = properties.filter((property) => property.isActive !== false);
+  const lowestPrice = activeProperties.length
+    ? Math.min(...activeProperties.map((property) => getPropertyPrice(property, days)))
+    : null;
+  viewerEligibleIds.lowestId = activeProperties.find(
+    (property) => getPropertyPrice(property, days) === lowestPrice,
+  )?.id;
   function update(key, value) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -306,7 +321,7 @@ function Listing() {
         </button>
       </div>
       {list.length ? (
-        <Cards list={list} days={days} origin={origin} />
+        <Cards list={list} days={days} origin={origin} viewerEligibleIds={viewerEligibleIds} />
       ) : (
         <p>No matching properties. Try another name or locality.</p>
       )}
@@ -422,6 +437,14 @@ function Detail({ p }) {
   const client = useClientRender();
   const [picked, select] = useState(null);
   const days = picked ?? (client && state?.days === 30 ? 30 : 15);
+  const viewerEligibleIds = eligibleViewerPropertyIds(properties, days);
+  const activeProperties = properties.filter((property) => property.isActive !== false);
+  const lowestPrice = activeProperties.length
+    ? Math.min(...activeProperties.map((property) => getPropertyPrice(property, days)))
+    : null;
+  viewerEligibleIds.lowestId = activeProperties.find(
+    (property) => getPropertyPrice(property, days) === lowestPrice,
+  )?.id;
   const [history, setHistory, ready] = useStored("adsrow.recent.v1", []);
   const recent = Array.isArray(history)
     ? history.filter((id) => id !== p.id)
@@ -453,6 +476,12 @@ function Detail({ p }) {
             <MapPin size={18} />
             {p.locality}, {p.city || "Vijayawada"}
           </div>
+          <PropertyViewerCount
+            propertyId={p.id}
+            eligible={viewerEligibleIds.has(p.id)}
+            isLowest={viewerEligibleIds.lowestId === p.id}
+            track
+          />
         </div>
         <div className="market-buy">
           <nav aria-label="Breadcrumb">
@@ -531,7 +560,7 @@ function Detail({ p }) {
           </Link>
         </div>
       </div>
-      <Cards title="Similar properties" list={similar} days={days} />
+      <Cards title="Similar properties" list={similar} days={days} viewerEligibleIds={viewerEligibleIds} />
       <Cards
         title="Recently viewed"
         list={recent
@@ -539,6 +568,7 @@ function Detail({ p }) {
           .filter(Boolean)
           .slice(0, 3)}
         days={days}
+        viewerEligibleIds={viewerEligibleIds}
       />
       <div className="market-dock">
         <div>
