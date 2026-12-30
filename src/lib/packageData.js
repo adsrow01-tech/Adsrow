@@ -1,4 +1,4 @@
-export const ADSROW_WHATSAPP_NUMBER = "918374441348";
+export { ADSROW_WHATSAPP_NUMBER } from "./contact.mjs";
 export { campaignScreenPricing } from "./siteContent";
 
 export const packageCommitments = [

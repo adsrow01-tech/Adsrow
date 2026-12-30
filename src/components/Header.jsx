@@ -1,3 +1,5 @@
+import { useCart } from "../context/CartContext";
+import { ShoppingCart } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, ArrowUpRight, CircleUserRound, ChevronDown } from "lucide-react";
@@ -5,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import BrandWordmark from "./BrandWordmark";
 
 function Header() {
+  const {items} = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
@@ -64,7 +67,7 @@ function Header() {
     { name: "Home", path: "/" },
     { name: "About Us", path: "/about" },
     { name: "Our Network", path: "/network" },
-    { name: "Packages", path: "/packages" },
+    { name: "Properties", path: "/properties" },
     { name: "Blog", path: "/blog" },
   ];
 
@@ -408,6 +411,7 @@ function Header() {
         {/* RIGHT group: profile + username + Sign out (or Log in / Sign up),
             then the Partner CTA — one packed group at the right edge. */}
         <div className="header-right">
+          <Link to="/cart" className="cart-link" aria-label={"Cart, "+items.length+" properties"} onClick={handleMobileDestinationClick}><ShoppingCart size={20}/>{items.length}</Link>
           {user ? <div className="header-account">
             <Link to="/dashboard" className="header-user-icon" title="Open your dashboard" aria-label={`Open dashboard for ${user.email || "your account"}`}>
               <CircleUserRound size={23} aria-hidden="true" />

@@ -1,10 +1,10 @@
-import { starterDailyRate } from "./pricing.mjs";
+import { properties, pathFor } from "./market.mjs";
 import { canonicalUrl } from "./canonicalUrl.mjs";
 
 export const marketingRoutes = {
   "/": [
     "Digital Screen Advertising in Vijayawada | Adsrow",
-    "Advertise your business on digital screens in Vijayawada’s apartment lift lobbies, gyms, cafés and supermarkets. Explore Adsrow packages and request a quote.",
+    "Advertise your business on digital screens in Vijayawada’s apartment lift lobbies, gyms, cafés and supermarkets. Explore Adsrow properties and request a quote.",
     "index, follow",
   ],
   "/about": [
@@ -17,11 +17,16 @@ export const marketingRoutes = {
     "Explore lift lobby advertising and screens in gyms, cafés and supermarkets. Request the current Vijayawada venue list and screen photos.",
     "index, follow",
   ],
-  "/packages": [
-    "Digital Advertising Packages and Prices | Adsrow",
-    `Compare digital screen advertising packages in Vijayawada by audience, campaign length and price. See the ₹${starterDailyRate}-a-day starter offer for new advertisers.`,
+  "/properties": [
+    "Advertising Properties in Vijayawada | Adsrow",
+    "Find residential and commercial advertising screens across Vijayawada. Compare estimated reach and 15-day or 30-day campaign prices.",
     "index, follow",
   ],
+  ...Object.fromEntries(properties.map(p => [pathFor(p), [
+    p.name + " Advertising | Adsrow",
+    "Explore digital advertising at " + p.name + " in " + p.locality + ", Vijayawada. Compare 15-day and 30-day prices and enquire about availability.",
+    "index, follow",
+  ]])),
   "/how-it-works": [
     "How Digital Screen Advertising Works | Adsrow",
     "Learn how DOOH advertising works with Adsrow. Choose your audience, schedule your campaign and check when your ad played with a proof-of-play report.",
@@ -56,6 +61,7 @@ export const marketingRoutes = {
 
 export const routes = {
   ...marketingRoutes,
+  "/cart": ["Campaign cart | Adsrow", "Review your selected advertising properties.", "noindex, nofollow"],
   "/terms": [
     "Terms of Service | Adsrow",
     "Adsrow Terms of Service.",

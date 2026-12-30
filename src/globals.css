@@ -3928,3 +3928,7 @@ video.hero-image { display: block; }
   .faq-item.is-open, .faq-item:hover, .faq-item:focus-within,
   .network-area-card:hover, .network-area-card:focus-visible { transform: none !important; }
 }
+.site-header .cart-link {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:42px;min-height:44px;color:var(--blue);font-weight:700}
+@media(max-width:600px){.home-shell .site-header .header-inner .header-right{display:flex}.home-shell .site-header .header-inner .home-mobile-whatsapp span{display:none}}
+
+.home-shell .network-actions {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:18px}
