@@ -406,6 +406,101 @@ body:has(.gallery dialog[open]) {
 .summary small {
   display: block;
 }
+
+/* Compact property listing cards; detail-page card grids retain their layout. */
+.market-grid.property-listing-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.property-listing-grid .property-card-image-link {
+  display: block;
+}
+.property-listing-grid .property-card > img,
+.property-listing-grid .property-card > .photo-empty,
+.property-listing-grid .property-card-image-link > img,
+.property-listing-grid .property-card-image-link > .photo-empty {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.property-listing-grid .card-body {
+  padding: 16px;
+  font-size: 13px;
+}
+.property-listing-grid .card-body :is(h2, h3) {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 4px 0 6px;
+}
+.property-listing-grid .market-type {
+  font-size: 12px;
+  font-weight: 600;
+}
+.property-listing-grid .market-line {
+  font-size: 14px;
+  font-weight: 500;
+}
+.property-listing-grid .market-stats {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.property-listing-grid .market-stats div {
+  font-size: 13px;
+  font-weight: 500;
+}
+.property-listing-grid .market-stats strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.property-listing-grid .slots {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.property-listing-grid .purchase {
+  padding-top: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.property-listing-grid .purchase strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+.property-listing-grid .card-actions {
+  margin-top: 10px;
+  gap: 6px;
+}
+.property-listing-grid .card-body a:not(.button)::after {
+  content: none;
+}
+.property-listing-grid .card-actions .button {
+  min-height: 44px;
+  width: 100%;
+  flex: 1 1 100%;
+  padding: 9px 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 1199px) {
+  .market-grid.property-listing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 991px) {
+  .market-grid.property-listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .market-grid.property-listing-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+.market-detail h1 {
+  font-weight: 600;
+}
 @media (max-width: 999px) {
   .market-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

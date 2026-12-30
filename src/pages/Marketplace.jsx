@@ -97,14 +97,14 @@ function Facts({ p, days }) {
   );
 }
 
-function Cards({ list, days, origin, title }) {
+function Cards({ list, days, origin, title, listing = false }) {
   const location = useLocation();
   const Heading = title ? "h3" : "h2";
   if (!list.length) return null;
   return (
     <section>
       {title && <h2>{title}</h2>}
-      <div className="market-grid">
+      <div className={`market-grid${listing ? " property-listing-grid" : ""}`}>
         {list.map((p, i) => {
           const km = distance(p, origin);
           const destination = {
@@ -118,7 +118,13 @@ function Cards({ list, days, origin, title }) {
           };
           return (
             <article key={p.id} className="market-panel property-card">
-              <Photo p={p} eager={!title && i < 3} />
+              {listing ? (
+                <Link className="property-card-image-link" {...destination}>
+                  <Photo p={p} eager={!title && i < 3} />
+                </Link>
+              ) : (
+                <Photo p={p} eager={!title && i < 3} />
+              )}
               <div className="card-body">
                 <span className="market-type">{p.category}</span>
                 <Heading>
@@ -137,9 +143,11 @@ function Cards({ list, days, origin, title }) {
                   </div>
                 </div>
                 <div className="market-row card-actions">
-                  <Link className="button button-outline" {...destination}>
-                    View Property
-                  </Link>
+                  {!listing && (
+                    <Link className="button button-outline" {...destination}>
+                      View Property
+                    </Link>
+                  )}
                   <Add p={p} days={days} />
                 </div>
               </div>
@@ -306,7 +314,7 @@ function Listing() {
         </button>
       </div>
       {list.length ? (
-        <Cards list={list} days={days} origin={origin} />
+        <Cards list={list} days={days} origin={origin} listing />
       ) : (
         <p>No matching properties. Try another name or locality.</p>
       )}
