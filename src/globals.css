@@ -3513,6 +3513,8 @@ video.hero-image { display: block; }
 .admin-blog-editor label small { color: var(--muted); font-size: 11px; font-weight: 400; }
 .admin-blog-editor input, .admin-blog-editor textarea, .admin-blog-editor select { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #d7e2eb; border-radius: 7px; outline: 0; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
 .admin-blog-editor textarea { resize: vertical; line-height: 1.55; }
+.admin-blog-content-field { display: grid; gap: 6px; }
+.admin-blog-field-label { color: #39465a; font-size: 12px; font-weight: 700; }
 .admin-blog-editor input:focus, .admin-blog-editor textarea:focus, .admin-blog-editor select:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgb(59 167 242 / 12%); }
 .admin-blog-slug { display: flex; align-items: center; gap: 6px; }
 .admin-blog-slug span { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
