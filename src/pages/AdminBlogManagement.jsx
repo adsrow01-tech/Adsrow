@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ImagePlus, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { deleteBlogPost, fetchAdminBlogPosts, saveBlogPost, uploadBlogImage } from "../lib/blog";
+import { blogTextContent, normalizeBlogContent, sanitizeBlogHtml } from "../lib/blogContent";
+
+const BlogRichTextEditor = lazy(() => import("../components/BlogRichTextEditor"));
 
 const EMPTY_POST = { title: "", slug: "", excerpt: "", content: "", featured_image_url: "", author: "Adsrow Team", category: "General", tags: [], seo_title: "", seo_description: "", status: "draft" };
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -46,13 +49,14 @@ export default function AdminBlogManagement({ user }) {
   }
 
   async function persist(status = form.status) {
-    if (!form.title.trim() || !form.slug.trim() || !form.content.trim()) {
+    const sanitizedContent = sanitizeBlogHtml(form.content);
+    if (!form.title.trim() || !form.slug.trim() || !blogTextContent(sanitizedContent)) {
       setError("Add a title, URL slug and main content before saving."); return;
     }
     setBusy(true); setError(""); setMessage("");
     const existingPost = posts.find((post) => post.id === editingId);
     const payload = {
-      title: form.title.trim(), slug: slugify(form.slug), excerpt: form.excerpt.trim(), content: form.content.trim(),
+      title: form.title.trim(), slug: slugify(form.slug), excerpt: form.excerpt.trim(), content: sanitizedContent,
       featured_image_url: form.featured_image_url.trim() || null, author: form.author.trim() || "Adsrow Team",
       category: form.category.trim() || "General", tags: Array.isArray(form.tags) ? form.tags : form.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
       seo_title: form.seo_title.trim() || null, seo_description: form.seo_description.trim() || null, status,
@@ -111,7 +115,7 @@ export default function AdminBlogManagement({ user }) {
         <label>Blog title<input required maxLength={180} value={form.title} onChange={(event) => changeField("title", event.target.value)} /></label>
         <label>URL slug<div className="admin-blog-slug"><span>/blog/</span><input required maxLength={180} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={form.slug} onChange={(event) => { setSlugEdited(true); changeField("slug", event.target.value); }} /></div></label>
         <label>Short description / excerpt<textarea rows={2} maxLength={320} value={form.excerpt} onChange={(event) => changeField("excerpt", event.target.value)} /></label>
-        <label>Main blog content<textarea required rows={12} value={form.content} onChange={(event) => changeField("content", event.target.value)} placeholder="Write your article. Paragraphs and line breaks are preserved." /></label>
+        <div className="admin-blog-content-field"><span className="admin-blog-field-label" id="admin-blog-content-label">Main blog content</span><Suspense fallback={<div className="blog-rich-editor blog-rich-editor-loading" aria-busy="true">Loading editor…</div>}><BlogRichTextEditor labelId="admin-blog-content-label" value={normalizeBlogContent(form.content)} onChange={(value) => changeField("content", value)} disabled={busy || imageBusy} /></Suspense></div>
         <div className="admin-blog-image-field"><label>Featured image<input type="url" value={form.featured_image_url} onChange={(event) => changeField("featured_image_url", event.target.value)} placeholder="Upload or paste an image URL" /></label><label className="admin-blog-upload"><ImagePlus size={16} />{imageBusy ? "Uploading…" : "Upload image"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImage} disabled={imageBusy || busy} /></label></div>
         {form.featured_image_url && <img className="admin-blog-preview" src={form.featured_image_url} alt="Featured image preview" />}
         <div className="admin-blog-fields-two"><label>Author name<input maxLength={120} value={form.author} onChange={(event) => changeField("author", event.target.value)} /></label><label>Category<input maxLength={80} value={form.category} onChange={(event) => changeField("category", event.target.value)} /></label></div>

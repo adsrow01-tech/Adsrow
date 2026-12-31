@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { applyMetadata } from "../lib/routeHead.mjs";
 import { fetchPublishedBlogPost, fetchPublishedBlogPosts } from "../lib/blog";
+import { blogTextContent, normalizeBlogContent } from "../lib/blogContent";
 
 // Existing public slugs remain available while editorial content is migrated.
 const legacyArticles = [
@@ -16,7 +17,7 @@ const legacyArticles = [
 ];
 const baseCategories = [["all", "All"], ["guides", "Guides"], ["design", "Ad design"], ["local", "Local marketing"], ["results", "Results"], ["venues", "For venue partners"]];
 const slugify = (value) => (value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const fromRow = (post) => ({ ...post, label: post.category || "General", category: slugify(post.category || "general"), image: post.featured_image_url || "", alt: post.title, read: `${Math.max(1, Math.ceil((post.content || "").trim().split(/\s+/).length / 200))} min read`, live: true });
+const fromRow = (post) => ({ ...post, label: post.category || "General", category: slugify(post.category || "general"), image: post.featured_image_url || "", alt: post.title, read: `${Math.max(1, Math.ceil(blogTextContent(post.content).split(/\s+/).filter(Boolean).length / 200))} min read`, live: true });
 
 function ArticleVisual({ article, featured = false }) {
   if (article.image) return <div className="blog-visual"><img src={article.image} alt={article.alt || article.title} width={featured ? 720 : 480} height={featured ? 405 : 270} loading={featured ? "eager" : "lazy"} /></div>;
@@ -96,5 +97,5 @@ export function BlogArticlePage() {
     const robots = published ? "index, follow" : "noindex, nofollow";
     applyMetadata(`/blog/${slug}`, [`${title} | Adsrow`, description, robots], "article");
   }, [slug, title, description, published]);
-  return <main className="blog-article-page"><div className="container blog-article"><Link className="blog-back" to="/blog">← Back to Blog</Link>{article ? <><p className="eyebrow">{article.label || article.category || "Adsrow blog"}</p><h1>{article.title}</h1><div className="blog-article-meta">{article.author || "Adsrow Team"}{article.published_at && ` · ${new Date(article.published_at).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}`}</div><ArticleVisual article={article} featured />{article.live ? <article className="blog-article-content">{article.content.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</article> : <div className="blog-article-pending"><h2>Article pending publication</h2><p>The complete approved article content is not available in the current project. This page remains available at its existing URL while content is prepared.</p><Link className="button" to="/contact">Talk to Adsrow</Link></div>}</> : <div className="blog-article-pending"><h1>Article not found</h1><p>This article is not available.</p><Link className="button" to="/blog">Return to Blog</Link></div>}</div></main>;
+  return <main className="blog-article-page"><div className="container blog-article"><Link className="blog-back" to="/blog">← Back to Blog</Link>{article ? <><p className="eyebrow">{article.label || article.category || "Adsrow blog"}</p><h1>{article.title}</h1><div className="blog-article-meta">{article.author || "Adsrow Team"}{article.published_at && ` · ${new Date(article.published_at).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}`}</div><ArticleVisual article={article} featured />{article.live ? <article className="blog-article-content" dangerouslySetInnerHTML={{ __html: normalizeBlogContent(article.content) }} /> : <div className="blog-article-pending"><h2>Article pending publication</h2><p>The complete approved article content is not available in the current project. This page remains available at its existing URL while content is prepared.</p><Link className="button" to="/contact">Talk to Adsrow</Link></div>}</> : <div className="blog-article-pending"><h1>Article not found</h1><p>This article is not available.</p><Link className="button" to="/blog">Return to Blog</Link></div>}</div></main>;
 }

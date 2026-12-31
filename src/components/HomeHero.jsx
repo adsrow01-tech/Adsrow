@@ -25,8 +25,8 @@ export default function HomeHero() {
           </h1>
           <p className="home-dynamic-description">Your ad plays on screens in lift lobbies, gyms, supermarkets and cafés, at eye level, where people stand and wait. Pick the areas, book on WhatsApp, and go live in days.</p>
           <div className="home-dynamic-actions">
-            <Link className="home-dynamic-primary" to="/contact">Start My Campaign <ArrowUpRight size={16} /></Link>
-            <Link className="home-dynamic-secondary" to="/network">Explore the Network <ArrowRight size={16} /></Link>
+            <Link className="home-dynamic-primary" to="/properties">Select Your Properties <ArrowUpRight size={16} /></Link>
+            <Link className="home-dynamic-secondary" to="/cart">View Cart <ArrowRight size={16} /></Link>
           </div>
           <p className="home-dynamic-trust"><CheckCircle2 size={18} />One booking · One invoice · One play report</p>
         </div>
