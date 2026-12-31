@@ -37,12 +37,13 @@ jobs:
 
       - run: npm ci
 
-      - name: Validate production Supabase build configuration
+      - name: Validate production build configuration
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_MARKET_DATABASE: ${{ secrets.VITE_MARKET_DATABASE }}
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -62,7 +63,12 @@ jobs:
             exit 1
           }
 
-          echo 'Supabase and marketplace configuration validated successfully.'
+          test -n "$VITE_WEB3FORMS_ACCESS_KEY" || {
+            echo 'Missing required GitHub repository secret: VITE_WEB3FORMS_ACCESS_KEY'
+            exit 1
+          }
+
+          echo 'Production build configuration validated successfully.'
 
       - name: Build production app with Supabase configuration
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -70,6 +76,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_MARKET_DATABASE: ${{ secrets.VITE_MARKET_DATABASE }}
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
         run: npm run build
 
       - name: Build pull request or non-production preview
