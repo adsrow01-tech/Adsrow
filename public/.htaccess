@@ -2,6 +2,9 @@
 # Upload the contents of dist/ (including this file) into public_html.
 RewriteEngine On
 
+# Retired property pages, excluding image files and the listing.
+RewriteRule ^properties/[^/.]+/?$ /properties/ [R=301,L,NC]
+
 # Canonical HTTPS for the production host only. Temporary hosts and local
 # previews are deliberately left untouched.
 RewriteCond %{HTTPS} !=on

@@ -1,27 +1,21 @@
-import { useSyncExternalStore, useEffect, useRef, useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import {
   Link,
-  useParams,
+  Navigate,
   useLocation,
   useSearchParams,
 } from "react-router-dom";
 import {
   MapPin,
   LocateFixed,
-  Maximize2,
-  ZoomIn,
-  ZoomOut,
-  X,
   Search,
 } from "lucide-react";
-import { useCart, useStored } from "../context/CartContext";
+import { useCart } from "../context/CartContext";
 import {
-  pathFor,
   availability,
   compatibleSlots,
   includedScreens,
   adFormat,
-  rotationSeconds,
   getPropertyPrice,
   money,
   discover,
@@ -29,19 +23,16 @@ import {
   durations,
   totals,
 } from "../lib/market.mjs";
-import { canonicalUrl } from "../lib/canonicalUrl.mjs";
 import CampaignEnquiry from "../components/CampaignEnquiry";
 import { live } from "../lib/marketApi";
-import { applyMetadata } from "../lib/routeHead.mjs";
-import NotFoundPage from "./NotFoundPage";
 import "../styles/market.css";
 
-function Photo({ p, index = 0, eager = false }) {
-  return p.images[index] ? (
+function Photo({ p, eager = false }) {
+  return p.images[0] ? (
     <img
-      src={p.images[index]}
+      src={p.images[0]}
       alt={
-        p.photos?.[index]?.alt ||
+        p.photos?.[0]?.alt ||
         p.name + " in " + p.locality + ", " + (p.city || "Vijayawada")
       }
       width="1200"
@@ -97,65 +88,38 @@ function Facts({ p, days }) {
   );
 }
 
-function Cards({ list, days, origin, title, listing = false }) {
-  const location = useLocation();
-  const Heading = title ? "h3" : "h2";
-  if (!list.length) return null;
+function PropertyCard({ p, origin, eager, days, onChange }) {
+  const km = distance(p, origin);
   return (
-    <section>
-      {title && <h2>{title}</h2>}
-      <div className={`market-grid${listing ? " property-listing-grid" : ""}`}>
-        {list.map((p, i) => {
-          const km = distance(p, origin);
-          const destination = {
-            to: pathFor(p),
-            state: {
-              days,
-              back: title
-                ? location.state?.back
-                : location.pathname + location.search,
-            },
-          };
-          return (
-            <article key={p.id} className="market-panel property-card">
-              {listing ? (
-                <Link className="property-card-image-link" {...destination}>
-                  <Photo p={p} eager={!title && i < 3} />
-                </Link>
-              ) : (
-                <Photo p={p} eager={!title && i < 3} />
-              )}
-              <div className="card-body">
-                <span className="market-type">{p.category}</span>
-                <Heading>
-                  <Link {...destination}>{p.name}</Link>
-                </Heading>
-                <div className="market-line">
-                  <MapPin size={16} />
-                  {p.locality}
-                  {Number.isFinite(km) && " · " + km.toFixed(1) + " km"}
-                </div>
-                <Facts days={days} p={p} />
-                <div className="market-row purchase">
-                  <div>
-                    <strong>{money(getPropertyPrice(p, days))}</strong>for{" "}
-                    {days} days · {includedScreens(p)}
-                  </div>
-                </div>
-                <div className="market-row card-actions">
-                  {!listing && (
-                    <Link className="button button-outline" {...destination}>
-                      View Property
-                    </Link>
-                  )}
-                  <Add p={p} days={days} />
-                </div>
-              </div>
-            </article>
-          );
-        })}
+    <article className="market-panel property-card">
+      <Photo p={p} eager={eager} />
+      <div className="card-body">
+        <span className="market-type">{p.category}</span>
+        <h2>{p.name}</h2>
+        <div className="market-line">
+          <MapPin size={16} />
+          {p.locality}
+          {Number.isFinite(km) && " · " + km.toFixed(1) + " km"}
+        </div>
+        <Facts days={days} p={p} />
+        <Options
+          values={durations}
+          current={days}
+          onChange={onChange}
+          label={"Campaign duration for " + p.name}
+        >
+          {(d) => (
+            <>
+              {d} days
+              <strong>{money(getPropertyPrice(p, d))}</strong>
+            </>
+          )}
+        </Options>
+        <div className="market-row card-actions">
+          <Add p={p} days={days} />
+        </div>
       </div>
-    </section>
+    </article>
   );
 }
 
@@ -185,7 +149,7 @@ function useClientRender() {
   );
 }
 function Listing() {
-  const { catalog: properties } = useCart();
+  const { catalog: properties, items } = useCart();
   const [search, setParams] = useSearchParams();
   const params = useClientRender() ? search : new URLSearchParams();
   const [origin, setOrigin] = useState(null);
@@ -197,6 +161,8 @@ function Listing() {
     sort = "",
   } = Object.fromEntries(params);
   const days = params.get("days") === "30" ? 30 : 15;
+  const [durationsById, setDurationsById] = useState({});
+  const cartDays = new Map(items.map(({ p, days }) => [p.id, days]));
   const list = discover({ q, area, category, sort, days, origin }, properties);
   function update(key, value) {
     const next = new URLSearchParams(params);
@@ -276,7 +242,10 @@ function Listing() {
         <Options
           values={durations}
           current={days}
-          onChange={(v) => update("days", v)}
+          onChange={(v) => {
+            setDurationsById({});
+            update("days", v);
+          }}
           label="Campaign duration"
         >
           {(d) => d + " Days"}
@@ -307,6 +276,7 @@ function Listing() {
           onClick={() => {
             setOrigin(null);
             setMessage("");
+            setDurationsById({});
             setParams({}, { replace: true });
           }}
         >
@@ -314,7 +284,20 @@ function Listing() {
         </button>
       </div>
       {list.length ? (
-        <Cards list={list} days={days} origin={origin} listing />
+        <div className="market-grid property-listing-grid">
+          {list.map((p, i) => (
+            <PropertyCard
+              key={p.id}
+              p={p}
+              eager={i < 3}
+              origin={origin}
+              days={durationsById[p.id] ?? (params.has("days") ? days : cartDays.get(p.id) ?? days)}
+              onChange={(value) =>
+                setDurationsById((prev) => ({ ...prev, [p.id]: value }))
+              }
+            />
+          ))}
+        </div>
       ) : (
         <p>No matching properties. Try another name or locality.</p>
       )}
@@ -322,242 +305,6 @@ function Listing() {
   );
 }
 
-function Gallery({ p }) {
-  const [index, show] = useState(0);
-  const [zoom, setZoom] = useState(false);
-  const viewer = useRef();
-  const touch = useRef();
-  if (!p.images.length) return <Photo p={p} />;
-  const swipe = {
-    onTouchStart: (e) => (touch.current = e.touches[0].clientX),
-    onTouchEnd: (e) => {
-      const delta = touch.current - e.changedTouches[0].clientX;
-      if (Math.abs(delta) > 50 && !zoom)
-        show(
-          (index + (delta > 0 ? 1 : -1) + p.images.length) % p.images.length,
-        );
-    },
-  };
-  const photo = <Photo key={index} p={p} index={index} eager />;
-  return (
-    <div className="gallery" {...swipe}>
-      <button
-        className="preview-photo"
-        aria-label="View fullscreen"
-        onClick={() => viewer.current.showModal()}
-      >
-        {photo}
-        <Maximize2 />
-      </button>
-      {p.images.length > 1 &&
-        p.images.map((url, i) => (
-          <button key={url} aria-pressed={index === i} onClick={() => show(i)}>
-            <Photo p={p} index={i} />
-          </button>
-        ))}
-      <dialog ref={viewer} aria-label={p.name} onClose={() => setZoom(false)}>
-        <div className="viewer-tools">
-          <button aria-label="Toggle zoom" onClick={() => setZoom(!zoom)}>
-            {zoom ? <ZoomOut /> : <ZoomIn />}
-          </button>
-          <button
-            aria-label="Close viewer"
-            onClick={() => viewer.current.close()}
-          >
-            <X />
-          </button>
-        </div>
-        <div className={zoom ? "zoomed" : ""} onClick={() => setZoom(!zoom)}>
-          {photo}
-        </div>
-      </dialog>
-    </div>
-  );
-}
-
-function Schema({ p }) {
-  const links = [
-    ["Home", "/"],
-    ["Properties", "/properties"],
-    [p.name, pathFor(p)],
-  ];
-  const data = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: links.map(([name, path], i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name,
-          item: path.includes("?")
-            ? new URL(path, canonicalUrl("/")).href
-            : canonicalUrl(path),
-        })),
-      },
-      {
-        "@type": "Service",
-        name: "Digital screen advertising at " + p.name,
-        url:
-          new URL(pathFor(p), canonicalUrl("/")).href + (p.dynamic ? "" : "/"),
-        areaServed: p.locality + ", " + (p.city || "Vijayawada"),
-        provider: { "@type": "Organization", name: "Adsrow" },
-        offers: durations.map((d) => ({
-          "@type": "Offer",
-          name: d + " days · " + includedScreens(p) + " · " + adFormat(p),
-          price: getPropertyPrice(p, d),
-          priceCurrency: "INR",
-          url:
-            new URL(pathFor(p), canonicalUrl("/")).href +
-            (p.dynamic ? "" : "/"),
-        })),
-      },
-    ],
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replaceAll("<", "\\u003c"),
-      }}
-    />
-  );
-}
-
-function Detail({ p }) {
-  const { catalog: properties } = useCart();
-  const { state } = useLocation();
-  const client = useClientRender();
-  const [picked, select] = useState(null);
-  const days = picked ?? (client && state?.days === 30 ? 30 : 15);
-  const [history, setHistory, ready] = useStored("adsrow.recent.v1", []);
-  const recent = Array.isArray(history)
-    ? history.filter((id) => id !== p.id)
-    : [];
-  useEffect(() => {
-    if (ready) setHistory([p.id, ...recent.slice(0, 3)]);
-  }, [ready, p.id]);
-  const similar = properties
-    .filter(
-      (x) =>
-        x !== p && (x.locality === p.locality || x.category === p.category),
-    )
-    .sort(
-      (a, b) =>
-        Number(b.locality === p.locality) - Number(a.locality === p.locality),
-    )
-    .slice(0, 3);
-  const savings = getPropertyPrice(p, 15) * 2 - getPropertyPrice(p, 30);
-  const price = getPropertyPrice(p, days);
-  const back = (client && state?.back) || "/properties";
-  return (
-    <div className="market-detail">
-      <Schema p={p} />
-      <div className="market-split">
-        <div>
-          <Gallery p={p} />
-          <h1>{p.name}</h1>
-          <div className="market-line">
-            <MapPin size={18} />
-            {p.locality}, {p.city || "Vijayawada"}
-          </div>
-        </div>
-        <div className="market-buy">
-          <nav aria-label="Breadcrumb">
-            <Link to="/">Home</Link> /{" "}
-            <Link to={back} state={{ restoreListing: true }}>
-              Properties
-            </Link>{" "}
-            / {p.name}
-          </nav>
-          <span className="market-type">{p.category}</span>
-          <Facts days={days} p={p} />
-          <p>
-            <b>{adFormat(p)}</b> per {rotationSeconds}-second rotation
-          </p>
-          <h2>Campaign duration</h2>
-          <Options
-            values={durations}
-            current={days}
-            onChange={select}
-            label="Campaign duration"
-          >
-            {(d) => (
-              <>
-                {d} Days<strong>{money(getPropertyPrice(p, d))}</strong>
-              </>
-            )}
-          </Options>
-          <p>
-            Your advertisement will play on {includedScreens(p)} at this
-            property.
-          </p>
-          {savings > 0 && (
-            <p>
-              Save {money(savings)} with 30 days compared with two 15-day
-              campaigns.
-            </p>
-          )}
-          <div aria-live="polite">
-            <strong>{money(price)}</strong>
-            {money(price / days)} per day · Taxes extra
-          </div>
-          <div className="market-row actions">
-            <Add p={p} days={days} />
-            <CampaignEnquiry
-              key={p.id + days + price}
-              className="button button-outline"
-              items={[{ p, days, price }]}
-            >
-              Enquire Now
-            </CampaignEnquiry>
-          </div>
-        </div>
-        <div className="market-about">
-          <h2>About the property</h2>
-          <p>
-            {p.description || (
-              <>
-                {p.name} is a {p.category.toLowerCase()} advertising location in{" "}
-                {p.locality}, {p.city || "Vijayawada"}.
-              </>
-            )}
-          </p>
-          <h3>Advertising details</h3>
-          <p>
-            Each screen has {p.slotsPerScreen} slots. Your {p.adDurationSeconds}
-            -second advertisement plays once per {rotationSeconds}-second
-            rotation. Adsrow confirms dates and availability across every
-            screen.
-          </p>
-          <Link
-            className="text-link"
-            to={back}
-            state={{ restoreListing: true }}
-          >
-            ← Back to Properties
-          </Link>
-        </div>
-      </div>
-      <Cards title="Similar properties" list={similar} days={days} />
-      <Cards
-        title="Recently viewed"
-        list={recent
-          .map((id) => properties.find((x) => x.id === id))
-          .filter(Boolean)
-          .slice(0, 3)}
-        days={days}
-      />
-      <div className="market-dock">
-        <div>
-          <strong>{money(price)}</strong>
-          {days} days
-        </div>
-        <Add p={p} days={days} />
-      </div>
-    </div>
-  );
-}
 function CampaignCart() {
   const {
     items,
@@ -604,15 +351,9 @@ function CampaignCart() {
           <div>
             {items.map(({ p, days, price }) => (
               <article className="market-panel cart-item" key={p.id}>
-                <Link to={pathFor(p)} state={{ days }}>
-                  <Photo p={p} />
-                </Link>
+                <Photo p={p} />
                 <div>
-                  <h2>
-                    <Link to={pathFor(p)} state={{ days }}>
-                      {p.name}
-                    </Link>
-                  </h2>
+                  <h2>{p.name}</h2>
                   {p.locality}
                   <p>
                     Included: {includedScreens(p)}
@@ -693,64 +434,24 @@ function CampaignCart() {
 }
 
 export default function Marketplace() {
-  const { catalog: properties, status } = useCart();
-  const [params] = useSearchParams();
-  const { slug: routeSlug } = useParams();
-  const client = useClientRender();
-  const slug =
-    routeSlug ||
-    (client && live && /^\/properties\/?$/.test(window.location.pathname)
-      ? params.get("property")
-      : null);
+  const { status } = useCart();
   const { pathname } = useLocation();
-  const p = properties.find((x) => x.slug === slug?.toLowerCase());
-  useEffect(() => {
-    if (!live || status !== "ready") return;
-    if (!p) {
-      applyMetadata(slug ? "/__not-found__" : pathname);
-      return;
-    }
-    const tags = [
-      ...document.querySelectorAll(
-        'meta[property="og:image"],meta[name="twitter:image"]',
-      ),
-    ];
-    const original = tags.map((t) => t.content);
-    applyMetadata("/properties/" + p.slug, [
-      p.metaTitle || p.name + " Advertising | Adsrow",
-      p.metaDescription ||
-        "Digital advertising at " +
-          p.name +
-          " in " +
-          p.locality +
-          ", " +
-          p.city,
-      "index, follow",
-    ]);
-    if (p.dynamic) {
-      const url = "https://adsrow.com" + pathFor(p);
-      document.querySelector('link[rel="canonical"]').href = url;
-      document.querySelector('meta[property="og:url"]').content = url;
-    }
-    if (p.og || p.images[0])
-      tags.forEach(
-        (t) => (t.content = new URL(p.og || p.images[0], location.origin).href),
-      );
-    return () => tags.forEach((t, i) => (t.content = original[i]));
-  }, [p, status, pathname, slug]);
+  const [params] = useSearchParams();
+  const client = useClientRender();
+  if (client && params.has("property") && /^\/properties\/?$/i.test(pathname)) {
+    const next = new URLSearchParams(params);
+    next.delete("property");
+    return <Navigate replace to={{ pathname: "/properties/", search: next.toString() }} />;
+  }
   if (status === "error" && !pathname.startsWith("/cart"))
     return (
       <p role="alert" className="container market">
         Unable to load the current catalog. Please refresh.
       </p>
     );
-  if (slug && !p && status === "loading") return <p>Loading property…</p>;
-  if (slug && !p) return <NotFoundPage />;
   return (
     <div className="container market">
-      {p ? (
-        <Detail key={slug} p={p} />
-      ) : /^\/cart\/?$/i.test(pathname) ? (
+      {/^\/cart\/?$/i.test(pathname) ? (
         <CampaignCart />
       ) : (
         <Listing />

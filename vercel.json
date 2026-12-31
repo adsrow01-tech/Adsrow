@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/properties/:slug([^/.]+)", "destination": "/properties/", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/)(?!.*\\.).*)",
