@@ -95,7 +95,7 @@ const assets = await readdir(path.join(root, "assets"));
 const styledRoutes = new Map([
   ["/", "HomePage"],
   ["/network", "NetworkPage"],
-  ...Object.keys(routes).filter(route => route.startsWith("/properties") || route === "/cart").map(route => [route, "Marketplace"]),
+  ...Object.keys(routes).filter(route => route === "/properties" || route === "/cart").map(route => [route, "Marketplace"]),
 ]);
 
 function routeStyles(route) {

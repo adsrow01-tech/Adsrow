@@ -12,8 +12,6 @@ export const rotationSeconds =
 export const properties = records
   .filter((p) => p.isActive !== false)
   .map((p) => ({ ...p, ...placement }));
-export const pathFor = (p) =>
-  p.dynamic ? "/properties/?property=" + p.slug : "/properties/" + p.slug;
 export const money = (value) =>
   "₹" + value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 export const durations = [15, 30];

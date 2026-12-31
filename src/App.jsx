@@ -142,7 +142,8 @@ function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/packages" element={<LegacyPackagesRedirect />} />
-        {["/properties", "/properties/:slug", "/cart"].map(path => <Route key={path} path={path} element={<Marketplace />} />)}
+        <Route path="/properties/:slug" element={<Navigate replace to="/properties/" />} />
+        {["/properties", "/cart"].map(path => <Route key={path} path={path} element={<Marketplace />} />)}
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
         <Route path="/package-comparison" element={<LegacyPackagesRedirect />} />

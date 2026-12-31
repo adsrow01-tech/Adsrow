@@ -8,7 +8,6 @@ const publicDir = path.resolve("public");
 const SITE_ORIGIN = "https://adsrow.com";
 
 const pages = [
-  ...Object.keys(marketingRoutes).filter(route => route.startsWith("/properties/")).map(route => ({name: route, route, file: route.slice(1)+"/index.html"})),
   { name: "Homepage", route: "/", file: "index.html" },
   { name: "About", route: "/about", file: "about/index.html" },
   { name: "Network", route: "/network", file: "network/index.html" },
@@ -314,6 +313,9 @@ for (const page of pages) {
   validatePageMetadata(page, html);
   validatePublicBody(page, html);
 
+  if (page.route === "/properties") {
+    check("Properties: No individual property links", !/<a\b[^>]*\bhref=["']\/properties\/[^"']/i.test(html));
+  }
   const [title, description] = marketingRoutes[page.route];
   const matches = (attr, key, value) => {
     const tags = findMeta(html, attr, key);

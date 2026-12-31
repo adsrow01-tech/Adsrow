@@ -83,7 +83,6 @@ try {
     await go("/");
   }
   for (const path of Object.keys(marketingRoutes).filter(path => path !== "/")) {
-    if (path.startsWith("/properties/")) await go("/properties");
     await go(path);
   }
   await go("/");

@@ -1,4 +1,3 @@
-import { properties, pathFor } from "./market.mjs";
 import { canonicalUrl } from "./canonicalUrl.mjs";
 
 export const marketingRoutes = {
@@ -22,11 +21,6 @@ export const marketingRoutes = {
     "Find residential and commercial advertising screens across Vijayawada. Compare estimated reach and 15-day or 30-day campaign prices.",
     "index, follow",
   ],
-  ...Object.fromEntries(properties.map(p => [pathFor(p), [
-    p.name + " Advertising | Adsrow",
-    "Explore digital advertising at " + p.name + " in " + p.locality + ", Vijayawada. Compare 15-day and 30-day prices and enquire about availability.",
-    "index, follow",
-  ]])),
   "/how-it-works": [
     "How Digital Screen Advertising Works | Adsrow",
     "Learn how DOOH advertising works with Adsrow. Choose your audience, schedule your campaign and check when your ad played with a proof-of-play report.",
