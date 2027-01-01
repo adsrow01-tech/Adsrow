@@ -21,16 +21,6 @@ async function selectTable(table, columns, query = {}) {
   return { ok: !error, data, error };
 }
 
-// Lightweight column reads for the Overview KPIs; the aggregate math happens in
-// the component so one round trip powers every card and the activity chart.
-export function fetchAdminOverviewData() {
-  return Promise.all([
-    selectTable("requests", "id, request_type, status, created_at"),
-    selectTable("screens", "id, status"),
-    selectTable("profiles", "user_id, created_at, last_sign_in_at"),
-  ]);
-}
-
 export function fetchAdminRequests(requestType) {
   return selectTable("requests", "id, request_type, name, email, phone, message, details, status, created_at, updated_at", {
     eq: { column: "request_type", value: requestType },
