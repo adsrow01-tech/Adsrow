@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ImagePlus, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { deleteBlogPost, fetchAdminBlogPosts, saveBlogPost, uploadBlogImage } from "../lib/blog";
-import { blogTextContent, normalizeBlogContent, sanitizeBlogHtml } from "../lib/blogContent";
+import { blogTextContent, normalizeBlogContent } from "../lib/blogContent";
 
 const BlogRichTextEditor = lazy(() => import("../components/BlogRichTextEditor"));
 
@@ -9,7 +9,7 @@ const EMPTY_POST = { title: "", slug: "", excerpt: "", content: "", featured_ima
 const slugify = (value) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const errorText = (error) => /duplicate key|already exists/i.test(error?.message || "") ? "That URL slug is already in use. Choose another slug." : error?.message || "The blog post could not be saved. Please try again.";
 
-export default function AdminBlogManagement({ user }) {
+export default function AdminBlogManagement({ user, dirty, setDirty }) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -32,15 +32,32 @@ export default function AdminBlogManagement({ user }) {
   useEffect(() => { void reload(); }, []);
 
   const visiblePosts = useMemo(() => filter === "all" ? posts : posts.filter((post) => post.status === filter), [filter, posts]);
-  function startNew() {
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event) { event.preventDefault(); event.returnValue = ""; }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function resetEditor() {
+    setRevision(n => n + 1);
+    setDirty(false);
+  }
+  function startNew(deleted = false) {
+    if (busy || imageBusy || (!deleted && dirty && !window.confirm("Discard unsaved changes?"))) return;
+    resetEditor();
     setEditingId(null); setForm({ ...EMPTY_POST, author: user?.user_metadata?.full_name || "Adsrow Team" });
     setSlugEdited(false); setMessage(""); setError("");
   }
   function editPost(post) {
+    if (busy || imageBusy || (dirty && !window.confirm("Discard unsaved changes?"))) return;
+    resetEditor();
     setEditingId(post.id); setForm({ ...EMPTY_POST, ...post, featured_image_url: post.featured_image_url || "", tags: post.tags || [] });
     setSlugEdited(true); setMessage(""); setError("");
   }
   function changeField(field, value) {
+    setDirty(true);
     setForm((current) => {
       const next = { ...current, [field]: value };
       if (field === "title" && !slugEdited) next.slug = slugify(value);
@@ -49,7 +66,7 @@ export default function AdminBlogManagement({ user }) {
   }
 
   async function persist(status = form.status) {
-    const sanitizedContent = sanitizeBlogHtml(form.content);
+    const sanitizedContent = normalizeBlogContent(form.content);
     if (!form.title.trim() || !form.slug.trim() || !blogTextContent(sanitizedContent)) {
       setError("Add a title, URL slug and main content before saving."); return;
     }
@@ -64,6 +81,7 @@ export default function AdminBlogManagement({ user }) {
     const result = await saveBlogPost(payload, existingPost);
     setBusy(false);
     if (result.error) { setError(errorText(result.error)); return; }
+    setDirty(false);
     setEditingId(result.data.id); setForm({ ...EMPTY_POST, ...result.data, featured_image_url: result.data.featured_image_url || "", tags: result.data.tags || [] });
     setSlugEdited(true); setMessage(status === "published" ? "Post published." : "Draft saved.");
     await reload();
@@ -81,7 +99,7 @@ export default function AdminBlogManagement({ user }) {
     const result = await deleteBlogPost(post.id);
     setBusy(false);
     if (result.error) { setError(errorText(result.error)); return; }
-    if (post.id === editingId) startNew();
+    if (post.id === editingId) startNew(true);
     setMessage("Post deleted."); await reload();
   }
   async function handleImage(event) {
@@ -94,7 +112,7 @@ export default function AdminBlogManagement({ user }) {
   }
 
   return <section className="admin-blog">
-    <div className="admin-page-head"><div><h1>Blog Management</h1><p>Create and manage published Adsrow articles.</p></div><button className="button admin-refresh" type="button" onClick={startNew}><Plus size={16} /> New post</button></div>
+    <div className="admin-page-head"><div><h1>Blog Management</h1><p>Create and manage published Adsrow articles.</p></div><button className="button admin-refresh" type="button" onClick={() => startNew()}><Plus size={16} /> New post</button></div>
     {loadError && <div className="admin-alert" role="alert"><div><strong>Blog storage is not ready.</strong><p>{loadError}</p></div><button type="button" className="button admin-refresh" onClick={reload}>Retry <RefreshCw size={15} /></button></div>}
     <div className="admin-blog-tabs" role="group" aria-label="Filter blog posts">
       {[['all', 'All posts'], ['published', 'Published'], ['draft', 'Drafts']].map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label} <span>{value === "all" ? posts.length : posts.filter((post) => post.status === value).length}</span></button>)}
@@ -111,11 +129,11 @@ export default function AdminBlogManagement({ user }) {
       </div>
 
       <form className="admin-panel admin-blog-editor" onSubmit={onSubmit}>
-        <div className="admin-blog-editor-head"><div><h2>{editingId ? "Edit post" : "Create post"}</h2><p>Write, preview and publish an article.</p></div>{editingId && <button className="admin-link admin-blog-delete" type="button" disabled={busy} onClick={() => removePost()}><Trash2 size={15} /> Delete</button>}</div>
+        <div className="admin-blog-editor-head"><div><h2>{editingId ? "Edit post" : "Create post"}</h2><p>{dirty ? "Unsaved changes" : "Write, preview and publish an article."}</p></div>{editingId && <button className="admin-link admin-blog-delete" type="button" disabled={busy} onClick={() => removePost()}><Trash2 size={15} /> Delete</button>}</div>
         <label>Blog title<input required maxLength={180} value={form.title} onChange={(event) => changeField("title", event.target.value)} /></label>
         <label>URL slug<div className="admin-blog-slug"><span>/blog/</span><input required maxLength={180} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={form.slug} onChange={(event) => { setSlugEdited(true); changeField("slug", event.target.value); }} /></div></label>
         <label>Short description / excerpt<textarea rows={2} maxLength={320} value={form.excerpt} onChange={(event) => changeField("excerpt", event.target.value)} /></label>
-        <div className="admin-blog-content-field"><span className="admin-blog-field-label" id="admin-blog-content-label">Main blog content</span><Suspense fallback={<div className="blog-rich-editor blog-rich-editor-loading" aria-busy="true">Loading editor…</div>}><BlogRichTextEditor labelId="admin-blog-content-label" value={normalizeBlogContent(form.content)} onChange={(value) => changeField("content", value)} disabled={busy || imageBusy} /></Suspense></div>
+        <div className="admin-blog-content-field"><span className="admin-blog-field-label" id="admin-blog-content-label">Main blog content</span><Suspense fallback={<div className="blog-rich-editor blog-rich-editor-loading" aria-busy="true">Loading editor…</div>}><BlogRichTextEditor labelId="admin-blog-content-label" key={revision} title={form.title} featuredImage={form.featured_image_url} value={form.content} onChange={(value) => changeField("content", value)} disabled={busy || imageBusy} /></Suspense></div>
         <div className="admin-blog-image-field"><label>Featured image<input type="url" value={form.featured_image_url} onChange={(event) => changeField("featured_image_url", event.target.value)} placeholder="Upload or paste an image URL" /></label><label className="admin-blog-upload"><ImagePlus size={16} />{imageBusy ? "Uploading…" : "Upload image"}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleImage} disabled={imageBusy || busy} /></label></div>
         {form.featured_image_url && <img className="admin-blog-preview" src={form.featured_image_url} alt="Featured image preview" />}
         <div className="admin-blog-fields-two"><label>Author name<input maxLength={120} value={form.author} onChange={(event) => changeField("author", event.target.value)} /></label><label>Category<input maxLength={80} value={form.category} onChange={(event) => changeField("category", event.target.value)} /></label></div>

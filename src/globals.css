@@ -3934,3 +3934,14 @@ video.hero-image { display: block; }
 @media(max-width:600px){.home-shell .site-header .header-inner .header-right{display:flex}.home-shell .site-header .header-inner .home-mobile-whatsapp span{display:none}}
 
 .home-shell .network-actions {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:18px}
+
+/* Keep article formatting consistent across writing, preview and publication. */
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) a { color:var(--blue); text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere }
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) img { max-width:100%; height:auto }
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) blockquote { margin:1em 0; padding-left:1em; border-left:4px solid var(--sky) }
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) table { width:100%; table-layout:fixed; border-collapse:collapse; margin:1em 0 }
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) :is(td,th) { border:1px solid #b9cede; vertical-align:top; padding:8px; overflow-wrap:anywhere }
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) th { background:#eff7fe }
+:is(.blog-article-content,.blog-editor-surface .ProseMirror) :is(ul,ol) { padding-left:1.6em }
+.blog-editor-surface .selectedCell { background:#def1ff }
+.blog-article-content { overflow-wrap:anywhere; overflow-x:auto }

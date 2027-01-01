@@ -443,12 +443,22 @@ export function ProtectedAdminPage() {
 }
 
 function AdminDashboard({ user }) {
+  const [blogDirty, setBlogDirty] = useState(false);
+  function guardBlog(event) {
+    if (section !== "blog" || !blogDirty || !event.target.closest("a, .admin-nav-item, .admin-mobile-logout")) return;
+    if (!window.confirm("Discard unsaved blog changes?")) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   const [searchParams, setSearchParams] = useSearchParams();
   const { signOut, signingOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggleRef = useRef(null);
   const requested = searchParams.get("page");
   const section = ADMIN_SECTIONS.some((entry) => entry.id === requested) ? requested : "overview";
+  useEffect(() => { if (section !== "blog") setBlogDirty(false); }, [section]);
   const inventorySection = inventorySections.find((item) => item.id === section);
   function openSection(id) {
     setSearchParams(id === "overview" ? {} : { page: id });
@@ -499,7 +509,7 @@ function AdminDashboard({ user }) {
 
   return (
     <div className="admin-shell" data-menu-open={menuOpen || undefined}>
-      <aside className="admin-sidebar">
+      <aside className="admin-sidebar" onClickCapture={guardBlog}>
         <Link to="/" className="admin-brand" aria-label="Adsrow home"><img src="/brand/adsrow-logo-white.png" alt="Adsrow" width={149} height={32} /></Link>
         <button
           ref={menuToggleRef}
@@ -535,7 +545,7 @@ function AdminDashboard({ user }) {
           : REQUEST_SECTIONS.includes(section) ? <AdminRequestsView key={section} requestType={section} userId={user.id} />
           : section === "screens" ? <AdminScreensView />
           : section === "users" ? <AdminUsersView />
-          : section === "blog" ? <AdminBlogManagement user={user} />
+          : section === "blog" ? <AdminBlogManagement user={user} dirty={blogDirty} setDirty={setBlogDirty} />
           : section === "settings" ? <AdminSettingsView user={user} />
           : <AdminOverviewView />}
       </main>
