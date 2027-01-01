@@ -1,31 +1,217 @@
-.blog-rich-editor { overflow: hidden; border: 1px solid #d7e2eb; border-radius: 7px; background: #fff; }
-.blog-editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid #d7e2eb; background: #f7fbfe; }
-.blog-editor-tool-group { display: inline-flex; align-items: center; gap: 3px; padding-right: 6px; border-right: 1px solid #d7e2eb; }
-.blog-editor-tool-group-end { padding-right: 0; border-right: 0; }
-.blog-editor-tool { display: inline-grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--ink); cursor: pointer; }
-.blog-editor-tool:hover:not(:disabled), .blog-editor-tool:focus-visible { border-color: var(--sky); background: #eaf4fd; color: var(--blue); outline: 0; }
-.blog-editor-tool[aria-pressed="true"] { border-color: #b8d8ef; background: #dff0fc; color: var(--blue); }
-.blog-editor-tool:disabled { opacity: .45; cursor: not-allowed; }
-.blog-editor-select-label { display: inline-flex; align-items: center; gap: 5px; color: #39465a; font-size: 11px; font-weight: 700; }
-.blog-editor-select-label select { width: auto; min-width: 84px; padding: 7px 22px 7px 7px; border: 1px solid #d7e2eb; border-radius: 5px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; }
-.blog-editor-select-label select:focus-visible { border-color: var(--sky); outline: 3px solid rgb(59 167 242 / 12%); }
-.blog-editor-link-popover { display: grid; gap: 9px; padding: 10px; border-bottom: 1px solid #d7e2eb; background: #fffdf5; }
-.blog-editor-link-popover label { display: grid; gap: 5px; color: #39465a; font-size: 11px; font-weight: 700; }
-.blog-editor-link-popover input[type="text"] { width: 100%; box-sizing: border-box; padding: 8px 9px; border: 1px solid #d7e2eb; border-radius: 5px; font: inherit; font-size: 13px; }
-.blog-editor-checkbox { display: flex !important; grid-template-columns: none !important; align-items: center; gap: 7px !important; font-weight: 500 !important; }
-.blog-editor-checkbox input { width: auto; }
-.blog-editor-link-popover > div { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-.blog-editor-link-popover .button, .blog-editor-link-popover .admin-sort, .blog-editor-link-popover .admin-link { min-height: 34px; padding: 7px 10px; font-size: 12px; }
-.blog-editor-surface { min-height: 300px; padding: 14px; }
-.blog-editor-surface .ProseMirror { min-height: 270px; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.65; outline: 0; }
-.blog-editor-surface .ProseMirror > *:first-child { margin-top: 0; }
-.blog-editor-surface .ProseMirror p { margin: 0 0 12px; }
-.blog-editor-surface .ProseMirror h2, .blog-editor-surface .ProseMirror h3, .blog-editor-surface .ProseMirror h4 { margin: 18px 0 8px; color: var(--text-dark); font-family: inherit; line-height: 1.25; }
-.blog-editor-surface .ProseMirror h2 { font-size: 24px; }
-.blog-editor-surface .ProseMirror h3 { font-size: 20px; }
-.blog-editor-surface .ProseMirror h4 { font-size: 18px; }
-.blog-editor-surface .ProseMirror ul, .blog-editor-surface .ProseMirror ol { margin: 0 0 12px; padding-left: 24px; }
-.blog-editor-surface .ProseMirror a { color: var(--blue); text-decoration: underline; }
-.blog-editor-surface .ProseMirror:focus { outline: 0; }
-.blog-rich-editor-loading { min-height: 330px; box-sizing: border-box; padding: 16px; color: var(--muted); }
-@media (max-width: 600px) { .blog-editor-toolbar { align-items: stretch; }.blog-editor-tool-group { padding-right: 4px; }.blog-editor-select-label { flex: 1 1 130px; justify-content: space-between; }.blog-editor-select-label select { flex: 1; }.blog-editor-surface { min-height: 250px; padding: 12px; }.blog-editor-surface .ProseMirror { min-height: 220px; } }
+.admin-blog-editor,
+.admin-blog-content-field,
+.blog-rich-editor {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.blog-rich-editor {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #cfdeeb;
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  overflow: hidden;
+}
+.blog-rich-editor:focus-within {
+  border-color: var(--sky);
+}
+.blog-rich-editor.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  border-radius: 0;
+  background: #eef4fa;
+}
+.blog-editor-toolbar {
+  position: sticky;
+  top: 0;
+  background: #f6faff;
+  border-bottom: 1px solid #d7e2eb;
+}
+.blog-tabs,
+.blog-ribbon,
+.blog-ribbon > div,
+.blog-dialog header,
+.blog-dialog > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.blog-tabs {
+  padding: 4px 6px 0;
+  background: white;
+  border-bottom: 1px solid #e2edf6;
+}
+.blog-tabs span {
+  flex: 1;
+}
+.blog-ribbon,
+.blog-ribbon > div,
+.blog-dialog > div {
+  flex-wrap: wrap;
+}
+.blog-ribbon {
+  padding: 7px;
+  gap: 5px;
+  font-size: 12px;
+}
+.blog-ribbon > div:not(:last-child) {
+  border-right: 1px solid #d7e2eb;
+  padding-right: 4px;
+}
+.blog-editor-toolbar button,
+.blog-dialog button:not(.button),
+.blog-editor-toolbar label.blog-editor-tool {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: var(--ink);
+  min-height: 31px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 12px;
+}
+.blog-editor-toolbar .blog-editor-tool {
+  width: 31px;
+  flex-shrink: 0;
+}
+.blog-editor-toolbar button:hover:enabled,
+.blog-editor-toolbar button[aria-pressed="true"],
+.blog-dialog button:not(.button):hover {
+  background: #dff0fc;
+  color: var(--blue);
+}
+.blog-editor-toolbar button:disabled,
+.blog-dialog button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.blog-tabs button:not(.blog-editor-tool) {
+  font-weight: 600;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.blog-tabs button:not(.blog-editor-tool)[aria-pressed="true"] {
+  border-color: transparent transparent var(--blue);
+  background: white;
+}
+.blog-editor-toolbar select {
+  width: auto;
+  max-width: 130px;
+  padding: 5px;
+  font-size: 12px;
+  height: 31px;
+}
+.blog-editor-toolbar label.blog-editor-tool {
+  position: relative;
+  border-bottom-width: 4px;
+}
+.blog-editor-toolbar input[type="color"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  width: 100%;
+  cursor: pointer;
+}
+.blog-editor-toolbar label:focus-within {
+  outline: 2px solid var(--blue);
+}
+.blog-editor-surface {
+  flex: 1;
+  overflow: auto;
+  max-height: 60vh;
+  overscroll-behavior: contain;
+}
+.blog-editor-surface .ProseMirror {
+  min-height: min(420px, 52vh);
+  padding: clamp(16px, 3vw, 40px);
+  font-size: 16px;
+  line-height: 1.75;
+  outline: 0;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.is-full .blog-editor-surface {
+  max-height: none;
+}
+.is-full .ProseMirror {
+  max-width: 850px;
+  margin: 24px auto;
+  min-height: 95%;
+  box-shadow: 0 3px 20px #12345612;
+}
+.blog-rich-editor footer {
+  padding: 8px 14px;
+  background: #f6faff;
+  border-top: 1px solid #d7e2eb;
+  font-size: 12px;
+  color: var(--muted);
+}
+.blog-editor-surface .ProseMirror p {
+  margin: 0 0 12px;
+}
+.blog-editor-surface .ProseMirror h2 {
+  font-size: 24px;
+}
+.blog-editor-surface .ProseMirror h3 {
+  font-size: 20px;
+}
+.blog-editor-surface .ProseMirror h4 {
+  font-size: 18px;
+}
+.blog-dialog {
+  width: min(420px, 94vw);
+  max-height: 85dvh;
+  border: none;
+  border-radius: 14px;
+  padding: 22px;
+  color: var(--ink);
+  box-shadow: 0 12px 60px #12345635;
+}
+.blog-dialog[open] {
+  display: grid;
+  gap: 16px;
+}
+.blog-dialog::backdrop {
+  background: #10284455;
+}
+.blog-dialog header {
+  justify-content: space-between;
+}
+.blog-dialog label.blog-check {
+  display: flex;
+  align-items: center;
+}
+.blog-check input {
+  width: auto;
+}
+.blog-dialog[aria-label="Preview"] {
+  width: min(840px, 95vw);
+}
+.blog-dialog [role="alert"] {
+  color: #aa2331;
+}
+@media (max-width: 600px) {
+  .blog-tabs {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .blog-tabs button {
+    padding-inline: 4px;
+  }
+  .blog-ribbon {
+    max-height: 29dvh;
+    overflow: auto;
+  }
+  .is-full .ProseMirror {
+    margin: 0;
+  }
+}
