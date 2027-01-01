@@ -1,8 +1,9 @@
+import AdminOverviewView from "./AdminOverview";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Building2, CalendarDays, ChartColumn, Grid3X3, Inbox, Monitor, BookOpen, Briefcase, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageSquare, MonitorSmartphone, RefreshCw, Search, Settings, ShieldAlert, UsersRound, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { fetchAdminOverviewData, fetchAdminRequests, fetchAdminScreens, fetchAdminUsers, isCurrentUserAdmin, updateAdminRequestStatus } from "../lib/adminData";
+import { fetchAdminRequests, fetchAdminScreens, fetchAdminUsers, isCurrentUserAdmin, updateAdminRequestStatus } from "../lib/adminData";
 import AdminBlogManagement from "./AdminBlogManagement";
 import PropertyAdmin from "./PropertyAdmin";
 
@@ -15,7 +16,6 @@ const inventorySections = [
   { id: "analytics", label: "Analytics", icon: ChartColumn },
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ADMIN_SECTIONS = [
   { id: "overview", label: "Dashboard", icon: LayoutDashboard },
@@ -42,7 +42,6 @@ function formatDateTime(value) {
   return new Date(value).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-const withinLastDays = (value, days) => Boolean(value) && Date.now() - new Date(value).getTime() <= days * DAY_MS;
 
 function AdminBadge({ status }) {
   return <span className="admin-badge" data-status={status}>{STATUS_LABEL[status] ?? status}</span>;
@@ -96,106 +95,6 @@ function AdminToolbar({ query, onQuery, placeholder, status, onStatus, statuses,
       {sortLabel && <button type="button" className="admin-sort" onClick={onSortToggle}>Date: {sortDescending ? "newest first" : "oldest first"}</button>}
     </div>
   );
-}
-
-/* ------------------------------- Overview -------------------------------- */
-
-function buildDailyCounts(requests) {
-  const today = new Date();
-  const buckets = [];
-  for (let index = 13; index >= 0; index -= 1) {
-    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - index);
-    buckets.push({ start: date.getTime(), label: date.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), count: 0 });
-  }
-  for (const request of requests) {
-    const time = new Date(request.created_at).getTime();
-    if (time >= buckets[0].start) {
-      const dayIndex = Math.floor((time - buckets[0].start) / DAY_MS);
-      if (dayIndex < buckets.length) buckets[dayIndex].count += 1;
-    }
-  }
-  return buckets;
-}
-
-function AdminKpiCard({ kicker, value, note }) {
-  return <div className="admin-card"><span className="admin-card-kicker">{kicker}</span><strong className="admin-card-value">{value.toLocaleString("en-IN")}</strong>{note && <span className="admin-card-note">{note}</span>}</div>;
-}
-
-function AdminRequestsChart({ requests }) {
-  const buckets = buildDailyCounts(requests);
-  const max = Math.max(...buckets.map((bucket) => bucket.count), 1);
-  return <div className="admin-chart" role="img" aria-label={`Requests received per day over the last 14 days, highest ${max}`}>
-    {buckets.map((bucket, index) => <div key={bucket.label} className="admin-chart-col" title={`${bucket.label}: ${bucket.count} request${bucket.count === 1 ? "" : "s"}`}>
-      <div className="admin-chart-zone"><span className="admin-chart-bar" style={{ height: `${Math.max((bucket.count / max) * 100, bucket.count ? 8 : 3)}%` }} data-active={bucket.count > 0 || undefined} /></div>
-      <span className="admin-chart-label">{index % 2 === 0 ? bucket.label : "\u00A0"}</span>
-    </div>)}
-  </div>;
-}
-
-function AdminOverviewView() {
-  const [state, setState] = useState({ loading: true, error: null, requests: [], screens: [], profiles: [] });
-  const [reloadKey, setReloadKey] = useState(0);
-  useEffect(() => {
-    let current = true;
-    setState((existing) => ({ ...existing, loading: true, error: null }));
-    fetchAdminOverviewData().then(([requests, screens, profiles]) => {
-      if (!current) return;
-      const error = requests.error ?? screens.error ?? profiles.error;
-      setState({ loading: false, error, requests: requests.data ?? [], screens: screens.data ?? [], profiles: profiles.data ?? [] });
-    });
-    return () => { current = false; };
-  }, [reloadKey]);
-
-  if (state.loading) return <><AdminPageHead title="Dashboard overview" note="Loading live statistics…" /><AdminSkeleton rows={6} cols={4} /></>;
-  if (state.error) return <><AdminPageHead title="Dashboard overview" note="Live statistics are unavailable." /><AdminError error={state.error} onRetry={() => setReloadKey((value) => value + 1)} /></>;
-
-  const byType = (type) => state.requests.filter((request) => request.request_type === type);
-  const contact = byType("contact"), partner = byType("partner"), support = byType("support");
-  const pendingOf = (list) => list.filter((item) => item.status === "pending").length;
-  const unresolvedOf = (list) => list.filter((item) => item.status !== "resolved").length;
-  const contactPending = pendingOf(contact), partnerPending = pendingOf(partner), supportPending = pendingOf(support);
-  const unresolvedTotal = unresolvedOf(contact) + unresolvedOf(partner) + unresolvedOf(support);
-  const userCount = state.profiles.length;
-  const newUserCount = state.profiles.filter((profile) => withinLastDays(profile.created_at, 30)).length;
-  const activeUserCount = state.profiles.filter((profile) => withinLastDays(profile.last_sign_in_at, 30)).length;
-  const liveScreens = state.screens.filter((screen) => screen.status === "live").length;
-  const pendingScreens = state.screens.filter((screen) => screen.status === "pending").length;
-  const inactiveScreens = state.screens.filter((screen) => screen.status === "inactive").length;
-
-  return <>
-    <AdminPageHead title="Dashboard overview" note="Every number is read live from Supabase — nothing is hardcoded." action={<button type="button" className="button admin-refresh" onClick={() => setReloadKey((value) => value + 1)}>Refresh <RefreshCw size={15} /></button>} />
-    <h2 className="admin-group-title">Requests</h2>
-    <section className="admin-cards">
-      <AdminKpiCard kicker="Advertiser enquiries" value={contact.length} note={`unresolved ${unresolvedOf(contact)}`} />
-      <AdminKpiCard kicker="Venue partner requests" value={partner.length} note={`unresolved ${unresolvedOf(partner)}`} />
-      <AdminKpiCard kicker="Creative support requests" value={support.length} note={`unresolved ${unresolvedOf(support)}`} />
-      <AdminKpiCard kicker="Total requests" value={state.requests.length} note="all request types" />
-    </section>
-    <h2 className="admin-group-title">Screens</h2>
-    <section className="admin-cards">
-      <AdminKpiCard kicker="Total screens" value={state.screens.length} note="screen inventory" />
-      <AdminKpiCard kicker="Live screens" value={liveScreens} note="confirmed by database status" />
-      <AdminKpiCard kicker="Pending screens" value={pendingScreens} note="awaiting activation" />
-      <AdminKpiCard kicker="Inactive screens" value={inactiveScreens} note="paused or retired" />
-    </section>
-    <h2 className="admin-group-title">Users</h2>
-    <section className="admin-cards">
-      <AdminKpiCard kicker="Registered users" value={userCount} note="total accounts" />
-      <AdminKpiCard kicker="New in last 30 days" value={newUserCount} note="by registration date" />
-      <AdminKpiCard kicker="Active in last 30 days" value={activeUserCount} note="by latest sign-in" />
-    </section>
-    <h2 className="admin-group-title">Pending work</h2>
-    <section className="admin-cards">
-      <AdminKpiCard kicker="Pending advertiser enquiries" value={contactPending} note="status: pending" />
-      <AdminKpiCard kicker="Pending partner requests" value={partnerPending} note="status: pending" />
-      <AdminKpiCard kicker="Pending support requests" value={supportPending} note="status: pending" />
-      <AdminKpiCard kicker="Unresolved total" value={unresolvedTotal} note="pending + in progress" />
-    </section>
-    <h2 className="admin-group-title">Requests · last 14 days</h2>
-    <section className="admin-panel">
-      <AdminRequestsChart requests={state.requests} />
-    </section>
-  </>;
 }
 
 /* ------------------------------- Requests -------------------------------- */
